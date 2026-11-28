@@ -21,7 +21,7 @@ export const GameSquare: React.FC<GameSquareProps> = ({
   onClick,
 }) => {
   const getSquareStyle = (): string => {
-    const baseStyle = "w-20 h-20 sm:w-24 sm:h-24 border-4 border-purple-600 flex items-center justify-center text-4xl sm:text-5xl font-bold cursor-pointer transition-all duration-200 hover:scale-105 active:scale-95 relative";
+    const baseStyle = "w-full aspect-square border-4 border-purple-600 flex items-center justify-center text-[min(12vw,7.5vh,3.5rem)] font-bold cursor-pointer transition-all duration-200 hover:scale-105 active:scale-95 relative";
 
     // Active move highlight (current player must move this piece)
     if (isHighlighted) {

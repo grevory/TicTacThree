@@ -35,7 +35,7 @@ export const useGameDisplay = (
     const { mustMove, highlightedSquare } = getMustMoveInfo();
     if (mustMove) {
       return highlightedSquare !== null
-        ? `Player ${currentPlayer} must move their piece from position ${highlightedSquare + 1}`
+        ? `Player ${currentPlayer}: move piece from square ${highlightedSquare + 1}`
         : `Player ${currentPlayer} must move a piece`;
     }
 
