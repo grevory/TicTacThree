@@ -49,12 +49,15 @@ export const PlayerStatus: React.FC<PlayerStatusProps> = ({
                 {pieceCount}/3 pieces
             </div>
 
-            {nextMovePosition !== null && !winner && gameState === 'playing' && (
-                <div className={`text-xs ${colorClasses[playerColor].nextMove} font-medium mt-1 flex items-center justify-center gap-1`}>
-                    <span className={`w-2 h-2 ${colorClasses[playerColor].dot} rounded-full animate-pulse`}></span>
-                    Next to move: #{nextMovePosition + 1}
-                </div>
-            )}
+            {/* Always rendered (invisible when unused) so the panel height never changes. */}
+            <div
+                className={`text-xs ${colorClasses[playerColor].nextMove} font-medium mt-1 flex items-center justify-center gap-1 ${
+                    nextMovePosition !== null && !winner && gameState === 'playing' ? '' : 'invisible'
+                }`}
+            >
+                <span className={`w-2 h-2 ${colorClasses[playerColor].dot} rounded-full animate-pulse`}></span>
+                Next to move: #{(nextMovePosition ?? 0) + 1}
+            </div>
         </div>
     );
 };
