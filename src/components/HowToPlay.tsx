@@ -34,9 +34,8 @@ export const HowToPlay: React.FC = () => {
 
           <h3 className="font-semibold text-gray-800 text-sm mb-1">Colors</h3>
           <ul className="text-sm mb-4 space-y-1">
-            <li className="text-emerald-600">🟢 Emerald glow = X's next piece to move</li>
-            <li className="text-pink-600">🔴 Pink glow = O's next piece to move</li>
-            <li className="text-yellow-700">🟡 Yellow = the piece you must move now</li>
+            <li className="text-yellow-700">🟡 Yellow = the piece you must move this turn</li>
+            <li className="text-gray-700">🟢🔴 Colored outline = the piece your opponent must move next</li>
           </ul>
 
           <h3 className="font-semibold text-gray-800 text-sm mb-1">💡 Strategy tip</h3>

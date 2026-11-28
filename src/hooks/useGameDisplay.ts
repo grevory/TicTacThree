@@ -6,22 +6,12 @@ export const useGameDisplay = (
   winner: Player | null,
   gameState: GameState
 ) => {
+  // A player's oldest piece is the next one they'll have to move, once all 3 are on the board.
   const getNextMovePosition = (player: Player): number | null => {
     if (gameHistory[player].length === 3 && gameState === 'playing') {
       return gameHistory[player][0]?.position ?? null;
     }
     return null;
-  };
-
-  const getMustMoveInfo = () => {
-    const mustMove = gameHistory[currentPlayer].length === 3 && gameState === 'playing';
-    const highlightedSquare = mustMove ? gameHistory[currentPlayer][0]?.position ?? null : null;
-
-    return { mustMove, highlightedSquare };
-  };
-
-  const getCurrentPlayerCount = (): number => {
-    return gameHistory[currentPlayer].length;
   };
 
   const getGameStatus = (): string => {
@@ -31,21 +21,11 @@ export const useGameDisplay = (
     if (gameState === 'draw') {
       return "🤝 It's a draw!";
     }
-
-    const { mustMove, highlightedSquare } = getMustMoveInfo();
-    if (mustMove) {
-      return highlightedSquare !== null
-        ? `Player ${currentPlayer}: move piece from square ${highlightedSquare + 1}`
-        : `Player ${currentPlayer} must move a piece`;
-    }
-
-    return `Player ${currentPlayer}'s turn (${getCurrentPlayerCount()}/3 pieces placed)`;
+    return `Player ${currentPlayer}'s turn`;
   };
 
   return {
     getNextMovePosition,
-    getMustMoveInfo,
-    getCurrentPlayerCount,
     getGameStatus,
   };
 };

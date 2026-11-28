@@ -2,7 +2,6 @@ import React from 'react';
 import { useGameLogic } from '../hooks/useGameLogic';
 import { useGameDisplay } from '../hooks/useGameDisplay';
 import { GameSquare } from './GameSquare';
-import { PlayerStatus } from './PlayerStatus';
 import { HowToPlay } from './HowToPlay';
 
 const TicTacThree = () => {
@@ -16,13 +15,16 @@ const TicTacThree = () => {
     resetGame,
   } = useGameLogic();
 
-  const {
-    getNextMovePosition,
-    getMustMoveInfo,
-    getGameStatus,
-  } = useGameDisplay(currentPlayer, gameHistory, winner, gameState);
+  const { getNextMovePosition, getGameStatus } = useGameDisplay(
+    currentPlayer,
+    gameHistory,
+    winner,
+    gameState
+  );
 
-  const { mustMove, highlightedSquare } = getMustMoveInfo();
+  const opponent = currentPlayer === 'X' ? 'O' : 'X';
+  const mustMoveSquare = getNextMovePosition(currentPlayer);
+  const opponentNextSquare = getNextMovePosition(opponent);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-600 via-blue-600 to-teal-500 flex items-center justify-center p-4">
@@ -32,8 +34,7 @@ const TicTacThree = () => {
             Tic Tac Three
           </h1>
           <HowToPlay />
-          {/* Reserve two lines on phones (one on wider screens) so a wrapping status doesn't push the board down. */}
-          <div className="mt-2 min-h-[3.5rem] sm:min-h-[1.75rem] flex items-center justify-center text-lg font-semibold text-gray-800">
+          <div className="mt-2 min-h-[1.75rem] flex items-center justify-center text-lg font-semibold text-gray-800">
             {getGameStatus()}
           </div>
         </div>
@@ -44,34 +45,11 @@ const TicTacThree = () => {
               key={index}
               index={index}
               value={square}
-              isHighlighted={highlightedSquare === index}
-              isNextMoveX={getNextMovePosition('X') === index}
-              isNextMoveO={getNextMovePosition('O') === index}
-              mustMove={mustMove}
+              mustMoveNow={mustMoveSquare === index}
+              opponentNext={opponentNextSquare === index ? opponent : null}
               onClick={makeMove}
             />
           ))}
-        </div>
-
-        <div className="flex justify-between items-center mb-4">
-          <PlayerStatus
-            player="X"
-            pieceCount={gameHistory.X.length}
-            nextMovePosition={getNextMovePosition('X')}
-            mustMove={mustMove}
-            isCurrentPlayer={currentPlayer === 'X'}
-            winner={winner}
-            gameState={gameState}
-          />
-          <PlayerStatus
-            player="O"
-            pieceCount={gameHistory.O.length}
-            nextMovePosition={getNextMovePosition('O')}
-            mustMove={mustMove}
-            isCurrentPlayer={currentPlayer === 'O'}
-            winner={winner}
-            gameState={gameState}
-          />
         </div>
 
         <button
