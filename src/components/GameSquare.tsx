@@ -24,16 +24,23 @@ const AGE_OPACITY: Record<PieceAge, string> = {
 };
 
 const WIN_STYLE: Record<Player, string> = {
-  X: 'bg-emerald-100 border-emerald-500 scale-105 shadow-xl',
-  O: 'bg-pink-100 border-pink-500 scale-105 shadow-xl',
+  X: 'bg-emerald-100 border-emerald-500 motion-safe:scale-105 shadow-xl',
+  O: 'bg-pink-100 border-pink-500 motion-safe:scale-105 shadow-xl',
+};
+
+/** Screen-reader name, e.g. "Row 1, column 3, X". The oldest piece is flagged, matching its faint look. */
+const squareLabel = (index: number, value: Player | null, age: PieceAge | null): string => {
+  const where = `Row ${Math.floor(index / 3) + 1}, column ${(index % 3) + 1}`;
+  if (!value) return `${where}, empty`;
+  return age === 2 ? `${where}, ${value}, oldest` : `${where}, ${value}`;
 };
 
 export const GameSquare: React.FC<GameSquareProps> = ({ index, value, age, playable, outcome, onClick }) => {
   const base =
-    'w-full aspect-square border-4 flex items-center justify-center text-[min(12vw,7.5vh,3.5rem)] font-bold transition-all duration-300 shadow-md';
+    'w-full aspect-square border-4 flex items-center justify-center text-[min(12vw,7.5vh,3.5rem)] font-bold transition-[background-color,border-color,opacity,box-shadow] motion-safe:transition-all duration-300 shadow-md focus:outline-none focus-visible:ring-4 focus-visible:ring-purple-400 focus-visible:ring-offset-2';
 
   const interaction = playable
-    ? 'cursor-pointer hover:scale-105 active:scale-95 hover:bg-purple-50'
+    ? 'cursor-pointer motion-safe:hover:scale-105 motion-safe:active:scale-95 hover:bg-purple-50'
     : 'cursor-default';
 
   const look =
@@ -48,11 +55,15 @@ export const GameSquare: React.FC<GameSquareProps> = ({ index, value, age, playa
   const fade = age === null ? '' : AGE_OPACITY[age];
 
   return (
-    <div
+    // aria-disabled rather than disabled, so filled squares stay focusable and still read out their piece.
+    <button
+      type="button"
       className={`${base} ${interaction} ${look}`}
+      aria-label={squareLabel(index, value, age)}
+      aria-disabled={!playable}
       onClick={playable ? () => onClick(index) : undefined}
     >
-      <span className={`${playerStyle} ${fade} transition-opacity duration-300`}>{value}</span>
-    </div>
+      <span aria-hidden="true" className={`${playerStyle} ${fade} transition-opacity duration-300`}>{value}</span>
+    </button>
   );
 };

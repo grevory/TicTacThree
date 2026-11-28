@@ -51,14 +51,16 @@ const TicTacThree = () => {
           <div className="mt-2 flex justify-center">
             <div
               className={`px-4 py-1 rounded-full ring-2 text-lg font-semibold transition-colors duration-300 ${statusTone}`}
+              role="status"
               aria-live="polite"
+              aria-atomic="true"
             >
               {getGameStatus()}
             </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 mb-4 mx-auto w-[min(80vw,50vh)] max-w-full">
+        <div role="group" aria-label="Board" className="grid grid-cols-3 gap-2 mb-4 mx-auto w-[min(80vw,50vh)] max-w-full">
           {board.map((square, index) => (
             <GameSquare
               key={index}
@@ -76,7 +78,7 @@ const TicTacThree = () => {
           <button
             onClick={resetGame}
             autoFocus
-            className="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold py-3 px-6 rounded-xl hover:from-purple-600 hover:to-pink-600 transition-all duration-200 transform hover:scale-105 active:scale-95 shadow-lg"
+            className="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold py-3 px-6 rounded-xl hover:from-purple-600 hover:to-pink-600 transition-colors motion-safe:transition-all duration-200 motion-safe:hover:scale-105 motion-safe:active:scale-95 shadow-lg"
           >
             🎮 Play again
           </button>
