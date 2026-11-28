@@ -7,8 +7,10 @@ export const useGameLogic = () => {
   const [gameHistory, setGameHistory] = useState<GameHistory>({ X: [], O: [] });
   const [winner, setWinner] = useState<Player | null>(null);
   const [gameState, setGameState] = useState<GameState>('playing');
+  const [winningLine, setWinningLine] = useState<number[] | null>(null);
 
-  const checkWinner = useCallback((newBoard: Board): Player | null => {
+  // Returns the three squares of the first completed line, or null.
+  const findWinningLine = useCallback((newBoard: Board): number[] | null => {
     const lines = [
       [0, 1, 2], [3, 4, 5], [6, 7, 8], // rows
       [0, 3, 6], [1, 4, 7], [2, 5, 8], // columns
@@ -18,21 +20,22 @@ export const useGameLogic = () => {
     for (const line of lines) {
       const [a, b, c] = line;
       if (newBoard[a] && newBoard[a] === newBoard[b] && newBoard[a] === newBoard[c]) {
-        return newBoard[a] as Player;
+        return line;
       }
     }
     return null;
   }, []);
 
   const checkDraw = useCallback((newBoard: Board): boolean => {
-    return newBoard.every(square => square !== null) && !checkWinner(newBoard);
-  }, [checkWinner]);
+    return newBoard.every(square => square !== null) && !findWinningLine(newBoard);
+  }, [findWinningLine]);
 
   const resetGame = useCallback(() => {
     setBoard(Array(9).fill(null));
     setCurrentPlayer('X');
     setGameHistory({ X: [], O: [] });
     setWinner(null);
+    setWinningLine(null);
     setGameState('playing');
   }, []);
 
@@ -69,9 +72,10 @@ export const useGameLogic = () => {
     }
 
     // Check for win condition
-    const gameWinner = checkWinner(newBoard);
-    if (gameWinner) {
-      setWinner(gameWinner);
+    const line = findWinningLine(newBoard);
+    if (line) {
+      setWinner(newBoard[line[0]]);
+      setWinningLine(line);
       setGameState('won');
       setBoard(newBoard);
       setGameHistory(history);
@@ -92,13 +96,14 @@ export const useGameLogic = () => {
     setCurrentPlayer(currentPlayer === 'X' ? 'O' : 'X');
 
     return true;
-  }, [board, currentPlayer, gameHistory, gameState, checkWinner, checkDraw]);
+  }, [board, currentPlayer, gameHistory, gameState, findWinningLine, checkDraw]);
 
   return {
     board,
     currentPlayer,
     gameHistory,
     winner,
+    winningLine,
     gameState,
     makeMove,
     resetGame,

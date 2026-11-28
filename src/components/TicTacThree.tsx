@@ -1,7 +1,7 @@
 import React from 'react';
 import { useGameLogic } from '../hooks/useGameLogic';
 import { useGameDisplay } from '../hooks/useGameDisplay';
-import { GameSquare } from './GameSquare';
+import { GameSquare, type SquareOutcome } from './GameSquare';
 import { HowToPlay } from './HowToPlay';
 import type { Player } from '../types/game';
 
@@ -17,6 +17,7 @@ const TicTacThree = () => {
     currentPlayer,
     gameHistory,
     winner,
+    winningLine,
     gameState,
     makeMove,
     resetGame,
@@ -30,6 +31,13 @@ const TicTacThree = () => {
   );
 
   const tonePlayer = winner ?? (gameState === 'playing' ? currentPlayer : null);
+  const isOver = gameState !== 'playing';
+
+  const outcomeFor = (index: number): SquareOutcome => {
+    if (!winningLine) return null;
+    return winningLine.includes(index) ? 'win' : 'dim';
+  };
+
   const statusTone = tonePlayer ? STATUS_TONE[tonePlayer] : 'bg-gray-50 text-gray-700 ring-gray-300';
 
   return (
@@ -57,17 +65,31 @@ const TicTacThree = () => {
               index={index}
               value={square}
               age={getPieceAge(index)}
+              playable={!isOver && square === null}
+              outcome={outcomeFor(index)}
               onClick={makeMove}
             />
           ))}
         </div>
 
-        <button
-          onClick={resetGame}
-          className="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold py-3 px-6 rounded-xl hover:from-purple-600 hover:to-pink-600 transition-all duration-200 transform hover:scale-105 active:scale-95 shadow-lg"
-        >
-          🎮 New Game
-        </button>
+        {isOver ? (
+          <button
+            onClick={resetGame}
+            autoFocus
+            className="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold py-3 px-6 rounded-xl hover:from-purple-600 hover:to-pink-600 transition-all duration-200 transform hover:scale-105 active:scale-95 shadow-lg"
+          >
+            🎮 Play again
+          </button>
+        ) : (
+          <div className="flex justify-center">
+            <button
+              onClick={resetGame}
+              className="text-sm text-gray-500 hover:text-purple-600 underline-offset-4 hover:underline px-2 py-1 rounded"
+            >
+              New game
+            </button>
+          </div>
+        )}
 
       </div>
     </div>
