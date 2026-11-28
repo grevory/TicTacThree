@@ -3,6 +3,13 @@ import { useGameLogic } from '../hooks/useGameLogic';
 import { useGameDisplay } from '../hooks/useGameDisplay';
 import { GameSquare } from './GameSquare';
 import { HowToPlay } from './HowToPlay';
+import type { Player } from '../types/game';
+
+// Status pill tint for whoever's turn it is (or who won). Matches the piece colours.
+const STATUS_TONE: Record<Player, string> = {
+  X: 'bg-emerald-50 text-emerald-700 ring-emerald-400',
+  O: 'bg-pink-50 text-pink-700 ring-pink-400',
+};
 
 const TicTacThree = () => {
   const {
@@ -22,6 +29,9 @@ const TicTacThree = () => {
     gameState
   );
 
+  const tonePlayer = winner ?? (gameState === 'playing' ? currentPlayer : null);
+  const statusTone = tonePlayer ? STATUS_TONE[tonePlayer] : 'bg-gray-50 text-gray-700 ring-gray-300';
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-600 via-blue-600 to-teal-500 flex items-center justify-center p-4">
       <div className="bg-white rounded-3xl shadow-2xl p-5 sm:p-8 max-w-md w-full">
@@ -30,8 +40,13 @@ const TicTacThree = () => {
             Tic Tac Three
           </h1>
           <HowToPlay />
-          <div className="mt-2 min-h-[1.75rem] flex items-center justify-center text-lg font-semibold text-gray-800">
-            {getGameStatus()}
+          <div className="mt-2 flex justify-center">
+            <div
+              className={`px-4 py-1 rounded-full ring-2 text-lg font-semibold transition-colors duration-300 ${statusTone}`}
+              aria-live="polite"
+            >
+              {getGameStatus()}
+            </div>
           </div>
         </div>
 
