@@ -1,6 +1,6 @@
 {
 	"name": "Tic Tac Three",
-	"description": "A strategic variation of tic-tac-toe where each player can only have 3 pieces on the board, and must move their oldest piece when placing new ones.",
+	"description": "A strategic variation of tic-tac-toe where each player can only have 3 pieces on the board: placing a 4th makes your oldest piece disappear.",
 	"version": "0.1.0",
 	"homepage": "https://grevory.github.io/TicTacThree",
 	"private": true,

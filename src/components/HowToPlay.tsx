@@ -28,20 +28,18 @@ export const HowToPlay: React.FC = () => {
             How to play
           </h2>
           <p className="text-gray-700 text-sm mb-4">
-            Each player can only have 3 pieces. When all 3 are placed, you must move your oldest
-            piece to an empty square.
+            Take turns placing pieces on empty squares. You can have only 3 on the board: when you
+            place your 4th, your oldest piece disappears.
           </p>
 
-          <h3 className="font-semibold text-gray-800 text-sm mb-1">Colors</h3>
-          <ul className="text-sm mb-4 space-y-1">
-            <li className="text-yellow-700">🟡 Yellow = the piece you must move this turn</li>
-            <li className="text-gray-700">🟢🔴 Colored outline = the piece your opponent must move next</li>
-          </ul>
+          <p className="text-gray-700 text-sm mb-4">
+            Pieces fade as they age. The faintest piece of each color is the next one to go.
+          </p>
 
           <h3 className="font-semibold text-gray-800 text-sm mb-1">💡 Strategy tip</h3>
           <p className="text-sm text-gray-700 mb-5">
-            Plan which piece you'll need to move next, and watch your opponent's oldest pieces to
-            predict their moves.
+            A line that uses your faintest piece breaks on your next turn. Watch your opponent's
+            faintest piece too: the square it leaves behind opens up.
           </p>
 
           <button

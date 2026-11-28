@@ -1,6 +1,6 @@
 # Tic Tac Three
 
-A strategic variation of tic-tac-toe where each player can only have 3 pieces on the board, and must move their oldest piece when placing new ones.
+A strategic variation of tic-tac-toe where each player can only have 3 pieces on the board: placing a 4th makes your oldest piece disappear.
 
 ## 🚀 Quick Start
 
@@ -43,8 +43,8 @@ tic-tac-three/
 
 1. Players alternate placing X and O pieces
 2. Each player can only have 3 pieces on the board at once
-3. Once a player has 3 pieces, they must move their oldest piece instead of placing new ones
-4. The piece that must be moved is highlighted with visual indicators
+3. When a player places their 4th piece, their oldest piece disappears
+4. Pieces fade as they age, so the faintest piece of each color is the next to disappear
 5. Win by getting 3 in a row (horizontal, vertical, or diagonal)
 
 ## 🛠 Technologies Used

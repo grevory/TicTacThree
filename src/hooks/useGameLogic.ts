@@ -42,17 +42,16 @@ export const useGameLogic = () => {
     const newBoard = [...board];
     const history = { ...gameHistory };
 
-    // Check if it's a forced move (player has 3 pieces)
-    const mustMove = history[currentPlayer].length === 3;
+    // With 3 pieces already down, placing a 4th removes the player's oldest piece.
+    const removesOldest = history[currentPlayer].length === 3;
 
-    if (mustMove) {
-      // Player must move their oldest piece
-      if (newBoard[index] !== null) return false; // Can't move to occupied square
+    if (removesOldest) {
+      if (newBoard[index] !== null) return false; // Square already occupied
 
       const oldestMove = history[currentPlayer][0];
       if (!oldestMove) return false;
 
-      // Remove from old position and place in new position
+      // Remove the oldest piece and place the new one
       newBoard[oldestMove.position] = null;
       newBoard[index] = currentPlayer;
 

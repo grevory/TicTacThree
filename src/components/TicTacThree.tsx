@@ -15,16 +15,12 @@ const TicTacThree = () => {
     resetGame,
   } = useGameLogic();
 
-  const { getNextMovePosition, getGameStatus } = useGameDisplay(
+  const { getPieceAge, getGameStatus } = useGameDisplay(
     currentPlayer,
     gameHistory,
     winner,
     gameState
   );
-
-  const opponent = currentPlayer === 'X' ? 'O' : 'X';
-  const mustMoveSquare = getNextMovePosition(currentPlayer);
-  const opponentNextSquare = getNextMovePosition(opponent);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-600 via-blue-600 to-teal-500 flex items-center justify-center p-4">
@@ -45,8 +41,7 @@ const TicTacThree = () => {
               key={index}
               index={index}
               value={square}
-              mustMoveNow={mustMoveSquare === index}
-              opponentNext={opponentNextSquare === index ? opponent : null}
+              age={getPieceAge(index)}
               onClick={makeMove}
             />
           ))}
