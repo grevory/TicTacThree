@@ -25,9 +25,6 @@ export const useGameDisplay = (
     if (winner) {
       return `🎉 Player ${winner} wins!`;
     }
-    if (gameState === 'draw') {
-      return "🤝 It's a draw!";
-    }
     return `Player ${currentPlayer}'s turn`;
   };
 

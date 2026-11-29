@@ -26,10 +26,6 @@ export const useGameLogic = () => {
     return null;
   }, []);
 
-  const checkDraw = useCallback((newBoard: Board): boolean => {
-    return newBoard.every(square => square !== null) && !findWinningLine(newBoard);
-  }, [findWinningLine]);
-
   const resetGame = useCallback(() => {
     setBoard(Array(9).fill(null));
     setCurrentPlayer('X');
@@ -61,14 +57,14 @@ export const useGameLogic = () => {
       // Update history - remove oldest and add new move
       history[currentPlayer] = [
         ...history[currentPlayer].slice(1),
-        { position: index, timestamp: Date.now() }
+        { position: index }
       ];
     } else {
       // Normal placement
       if (newBoard[index] !== null) return false; // Square already occupied
 
       newBoard[index] = currentPlayer;
-      history[currentPlayer].push({ position: index, timestamp: Date.now() });
+      history[currentPlayer].push({ position: index });
     }
 
     // Check for win condition
@@ -82,21 +78,13 @@ export const useGameLogic = () => {
       return true;
     }
 
-    // Check for draw
-    if (checkDraw(newBoard)) {
-      setGameState('draw');
-      setBoard(newBoard);
-      setGameHistory(history);
-      return true;
-    }
-
     // Update game state and switch players
     setBoard(newBoard);
     setGameHistory(history);
     setCurrentPlayer(currentPlayer === 'X' ? 'O' : 'X');
 
     return true;
-  }, [board, currentPlayer, gameHistory, gameState, findWinningLine, checkDraw]);
+  }, [board, currentPlayer, gameHistory, gameState, findWinningLine]);
 
   return {
     board,

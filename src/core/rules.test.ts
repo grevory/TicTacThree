@@ -146,3 +146,41 @@ describe('invariants over many random games', () => {
     }
   });
 });
+
+describe('every reachable game', () => {
+  // Breadth-first search over all positions reachable from a new game. A position is fully
+  // described by each player's pieces (oldest first) plus whose turn it is.
+  const reachable = (() => {
+    const key = (g: ReturnType<typeof newGame>) => `${g.pieces.X}|${g.pieces.O}|${g.current}`;
+    const seen = new Map([[key(newGame()), newGame()]]);
+    const queue = [newGame()];
+    for (let q = 0; q < queue.length; q++) {
+      const game = queue[q];
+      for (let i = 0; i < 9; i++) {
+        const next = play(game, i);
+        if (next && !seen.has(key(next))) {
+          seen.set(key(next), next);
+          queue.push(next);
+        }
+      }
+    }
+    return Array.from(seen.values());
+  })();
+
+  it('includes both wins and unfinished positions', () => {
+    expect(reachable.some((g) => g.winner === 'X')).toBe(true);
+    expect(reachable.some((g) => g.winner === 'O')).toBe(true);
+    expect(reachable.some((g) => g.winner === null)).toBe(true);
+  });
+
+  it('can never be a draw: at most 6 pieces, so an unfinished game always has a legal move', () => {
+    // One assertion over the whole set: thousands of expect() calls would take seconds.
+    const stuck = reachable.filter(
+      (g) =>
+        g.board.filter((s) => s !== null).length > 2 * MAX_PIECES ||
+        (g.winner === null && !g.board.some((_s, i) => canPlay(g, i)))
+    );
+    expect(reachable.length).toBeGreaterThan(1000);
+    expect(stuck).toEqual([]);
+  });
+});
