@@ -4,6 +4,9 @@
  *
  * A game is just its list of moves: square indexes 0-8, X first, then alternating.
  * Everything else (board, whose turn, winner) is derived from that list.
+ *
+ * There is no draw: each player has at most 3 pieces, so the board never fills and an unfinished
+ * game always has a legal move (proved by the exhaustive search in rules.test.ts).
  */
 
 export type Player = 'X' | 'O';
