@@ -69,8 +69,11 @@ export const fonts = {
 /** Corner radii in px, at the design's 390-wide phone size. */
 export const radii = { tile: 22, tray: 34, card: 20, button: 18, iconButton: 16 } as const;
 
-/** Lip depth in px: resting, and while pressed (the surface also moves down by the difference). */
-export const lip = { rest: 6, pressed: 2, small: 5 } as const;
+/**
+ * Lip depth in px: resting, and while pressed (the surface also moves down by the difference).
+ * Tiles, cards and gold buttons use `rest`, small buttons `small`, and the board tray `tray`.
+ */
+export const lip = { rest: 6, pressed: 2, small: 5, tray: 10 } as const;
 
 /** Motion specs. All of it is skipped under Reduce Motion, except that the crack stays visible. */
 export const motion = {
