@@ -80,3 +80,17 @@ describe('TicTacThree', () => {
     expect(screen.getAllByRole('button', { name: /, empty$/ })).toHaveLength(9);
   });
 });
+
+describe('TicTacThree pieces', () => {
+  beforeEach(() => render(<TicTacThree />));
+
+  it('draws the design piece in each filled square, cracked only on the doomed one', () => {
+    play(0, 3, 1, 4, 5, 8);
+    expect(at(0).querySelector('svg[data-piece="X"] [data-part="crack"]')).toBeInTheDocument();
+    expect(at(3).querySelector('svg[data-piece="O"]')).toBeInTheDocument();
+    expect(at(3).querySelector('[data-part="crack"]')).toBeNull();
+    expect(at(2).querySelector('svg')).toBeNull();
+    // No text glyph: the label alone tells screen readers what's there.
+    expect(at(0)).not.toHaveTextContent('X');
+  });
+});
