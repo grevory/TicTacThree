@@ -1,13 +1,13 @@
 {
   "files": {
-    "main.css": "/TicTacThree/static/css/main.a91862d8.css",
+    "main.css": "/TicTacThree/static/css/main.93a47b7a.css",
     "main.js": "/TicTacThree/static/js/main.29f9c915.js",
     "index.html": "/TicTacThree/index.html",
-    "main.a91862d8.css.map": "/TicTacThree/static/css/main.a91862d8.css.map",
+    "main.93a47b7a.css.map": "/TicTacThree/static/css/main.93a47b7a.css.map",
     "main.29f9c915.js.map": "/TicTacThree/static/js/main.29f9c915.js.map"
   },
   "entrypoints": [
-    "static/css/main.a91862d8.css",
+    "static/css/main.93a47b7a.css",
     "static/js/main.29f9c915.js"
   ]
 }
