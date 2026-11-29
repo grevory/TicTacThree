@@ -1,7 +1,14 @@
 import React from 'react';
-import type { Player } from '../core/rules';
-import { CRACK, O_PIECE, PIECE_LIP_OFFSET, PIECE_VIEWBOX, X_PIECE } from '../core/pieces';
-import { colors, pieceColors } from '../core/theme';
+import {
+  colors,
+  CRACK,
+  O_PIECE,
+  PIECE_LIP_OFFSET,
+  PIECE_VIEWBOX,
+  pieceColors,
+  X_PIECE,
+  type Player,
+} from '@tictacthree/core';
 
 interface PieceProps {
   player: Player;

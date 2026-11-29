@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { HOW_TO_PLAY } from '../core/display';
+import { HOW_TO_PLAY } from '@tictacthree/core';
 
 export const HowToPlay: React.FC = () => {
   const dialogRef = useRef<HTMLDialogElement>(null);

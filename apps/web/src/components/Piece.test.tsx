@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 import { Piece } from './Piece';
-import { pieceColors } from '../core/theme';
+import { pieceColors } from '@tictacthree/core';
 
 const svgOf = (ui: React.ReactElement) => render(ui).container.querySelector('svg')!;
 const part = (svg: SVGElement, name: string) => svg.querySelector(`[data-part="${name}"]`);

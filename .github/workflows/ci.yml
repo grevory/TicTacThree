@@ -22,8 +22,9 @@ jobs:
 
       - run: npm ci
 
-      # GitHub sets CI=true, so react-scripts runs the suite once instead of watching.
+      # Every workspace: Vitest strips types without checking them, so type-check separately.
+      - run: npm run typecheck
+
       - run: npm test
 
-      # Jest strips types without checking them; the build is what type-checks.
       - run: npm run build

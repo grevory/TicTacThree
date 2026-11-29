@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import TicTacThree from './TicTacThree';
-import { SQUARE_NAMES } from '../core/display';
+import { SQUARE_NAMES } from '@tictacthree/core';
 
 /** The square at board index 0-8, found by its screen-reader name ("Top left, …"). */
 const at = (index: number) => screen.getByRole('button', { name: new RegExp(`^${SQUARE_NAMES[index]},`) });

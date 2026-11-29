@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Player } from '../core/rules';
+import type { Player } from '@tictacthree/core';
 import { Piece } from './Piece';
 
 /** How a square reads once the game is over: part of the winning line, or faded behind it. */
@@ -8,7 +8,7 @@ export type SquareOutcome = 'win' | 'dim' | null;
 interface GameSquareProps {
   index: number;
   value: Player | null;
-  /** Screen-reader name from core/display.ts squareLabel. */
+  /** Screen-reader name from squareLabel in @tictacthree/core. */
   label: string;
   /** True for the current player's oldest piece: it pops off on their next move. */
   doomed: boolean;
