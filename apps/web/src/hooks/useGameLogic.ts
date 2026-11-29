@@ -1,12 +1,12 @@
 import { useCallback, useReducer } from 'react';
-import { canPlay, newGame, play, type Game } from '../core/rules';
+import { canPlay, newGame, play, type Game } from '@tictacthree/core';
 
 type Action = { type: 'play'; index: number } | { type: 'reset' };
 
 const reducer = (game: Game, action: Action): Game =>
   action.type === 'reset' ? newGame() : play(game, action.index) ?? game;
 
-/** React wrapper around the pure rules in core/rules.ts. */
+/** React wrapper around the pure rules in @tictacthree/core. */
 export const useGameLogic = () => {
   const [game, dispatch] = useReducer(reducer, undefined, newGame);
 

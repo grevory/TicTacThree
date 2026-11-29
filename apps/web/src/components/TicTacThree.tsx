@@ -1,7 +1,6 @@
 import React from 'react';
 import { useGameLogic } from '../hooks/useGameLogic';
-import { doomedSquare, headline, hint, squareLabel } from '../core/display';
-import type { Player } from '../core/rules';
+import { doomedSquare, headline, hint, squareLabel, type Player } from '@tictacthree/core';
 import { GameSquare, type SquareOutcome } from './GameSquare';
 import { HowToPlay } from './HowToPlay';
 

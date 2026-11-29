@@ -1,6 +1,6 @@
 import { useCallback, useReducer } from 'react';
-import { canPlay } from '../core/rules';
-import { matchReducer, newMatch } from '../core/match';
+import { canPlay } from './rules';
+import { matchReducer, newMatch } from './match';
 
 /** React wrapper around core/match.ts: the current game plus the win tally. */
 export const useMatch = () => {
