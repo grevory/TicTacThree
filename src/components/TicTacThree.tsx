@@ -1,9 +1,9 @@
 import React from 'react';
 import { useGameLogic } from '../hooks/useGameLogic';
-import { useGameDisplay } from '../hooks/useGameDisplay';
+import { doomedSquare, headline, hint, squareLabel } from '../core/display';
+import type { Player } from '../core/rules';
 import { GameSquare, type SquareOutcome } from './GameSquare';
 import { HowToPlay } from './HowToPlay';
-import type { Player } from '../types/game';
 
 // Status pill tint for whoever's turn it is (or who won). Matches the piece colours.
 const STATUS_TONE: Record<Player, string> = {
@@ -12,33 +12,19 @@ const STATUS_TONE: Record<Player, string> = {
 };
 
 const TicTacThree = () => {
-  const {
-    board,
-    currentPlayer,
-    gameHistory,
-    winner,
-    winningLine,
-    gameState,
-    makeMove,
-    resetGame,
-  } = useGameLogic();
+  const { game, makeMove, resetGame } = useGameLogic();
+  const { board, winner, line: winningLine } = game;
 
-  const { getPieceAge, getGameStatus } = useGameDisplay(
-    currentPlayer,
-    gameHistory,
-    winner,
-    gameState
-  );
-
-  const tonePlayer = winner ?? (gameState === 'playing' ? currentPlayer : null);
-  const isOver = gameState !== 'playing';
+  const tonePlayer = winner ?? game.current;
+  const isOver = winner !== null;
+  const doomed = doomedSquare(game);
 
   const outcomeFor = (index: number): SquareOutcome => {
     if (!winningLine) return null;
     return winningLine.includes(index) ? 'win' : 'dim';
   };
 
-  const statusTone = tonePlayer ? STATUS_TONE[tonePlayer] : 'bg-gray-50 text-gray-700 ring-gray-300';
+  const statusTone = STATUS_TONE[tonePlayer];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-600 via-blue-600 to-teal-500 flex items-center justify-center p-4">
@@ -48,15 +34,12 @@ const TicTacThree = () => {
             Tic Tac Three
           </h1>
           <HowToPlay />
-          <div className="mt-2 flex justify-center">
-            <div
-              className={`px-4 py-1 rounded-full ring-2 text-lg font-semibold transition-colors duration-300 ${statusTone}`}
-              role="status"
-              aria-live="polite"
-              aria-atomic="true"
-            >
-              {getGameStatus()}
+          {/* Headline and hint are announced together, so a screen reader hears what this turn means. */}
+          <div className="mt-2 flex flex-col items-center gap-1" role="status" aria-live="polite" aria-atomic="true">
+            <div className={`px-4 py-1 rounded-full ring-2 text-lg font-semibold transition-colors duration-300 ${statusTone}`}>
+              {headline(game)}
             </div>
+            <p className="text-sm text-gray-600">{hint(game)}</p>
           </div>
         </div>
 
@@ -66,7 +49,8 @@ const TicTacThree = () => {
               key={index}
               index={index}
               value={square}
-              age={getPieceAge(index)}
+              label={squareLabel(game, index)}
+              doomed={doomed === index}
               playable={!isOver && square === null}
               outcome={outcomeFor(index)}
               onClick={makeMove}
