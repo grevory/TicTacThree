@@ -20,7 +20,8 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          # Vitest 5 and jsdom 31 need Node ^22.22.2 or ^24.15.0+, so CI follows .nvmrc (24).
+          node-version-file: .nvmrc
           cache: npm
 
       - run: npm ci
