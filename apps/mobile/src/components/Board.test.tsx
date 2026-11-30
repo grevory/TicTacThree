@@ -1,6 +1,6 @@
 import { render, screen, userEvent, within } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
-import { colors, pieceColors, SQUARE_NAMES, useMatch } from '@tictacthree/core';
+import { colors, pieceColors, SQUARE_NAMES, STRIKE_OPACITY, useMatch } from '@tictacthree/core';
 import { Board } from './Board';
 
 /** A board driven by the real shared match logic. */
@@ -96,6 +96,15 @@ describe('Board once someone wins', () => {
     const strike = screen.getByTestId('strike', { includeHiddenElements: true });
     expect(strike).not.toBeVisible();
     expect(strike.props.pointerEvents).toBe('none');
+  });
+
+  it('makes the strike see-through as a whole, so the winning pieces show beneath it', async () => {
+    await render(<Harness />);
+    await play(0, 1, 4, 2, 8); // X corner to corner: the strike runs along the X strokes
+    const strike = screen.getByTestId('strike', { includeHiddenElements: true });
+    expect(StyleSheet.flatten(strike.props.style).opacity).toBe(STRIKE_OPACITY);
+    // The individual lines stay solid, so the lip never shows through the gold.
+    expect(screen.getByTestId('strike-line', { includeHiddenElements: true }).props.strokeOpacity).toBeUndefined();
   });
 
   it('runs the strike down the centre of the middle column, past the outer tiles, as on the canvas', async () => {

@@ -9,6 +9,7 @@ import {
   pieceColors,
   radii,
   squareLabel,
+  STRIKE_OPACITY,
   STRIKE_WIDTH,
   strikeEnds,
   type Game,
@@ -110,7 +111,8 @@ function Strike({ line, scale, width }: { line: readonly number[]; scale: number
       accessible={false}
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden
-      style={{ position: 'absolute', left: 0, top: 0 }}
+      // One opacity for the whole strike, so the lip doesn't show through the gold as a darker band.
+      style={{ position: 'absolute', left: 0, top: 0, opacity: STRIKE_OPACITY }}
     >
       <Svg width={width} height={height}>
         <Line x1={x1} y1={y1 + lipOffset} x2={x2} y2={y2 + lipOffset} stroke={colors.goLip} strokeWidth={strokeWidth} strokeLinecap="round" />
