@@ -44,9 +44,13 @@ export const createSoundChannel = (makePlayer: typeof createAudioPlayer = create
       try {
         preload();
         const p = player(event.type);
-        // Rewind first, so a sound that's still playing restarts for the next move.
-        p.seekTo(0).catch(() => {});
-        p.play();
+        // Rewind, and only play once the rewind has landed. seekTo is asynchronous on iOS: playing
+        // straight away starts from the end of a clip that already finished, so it "plays" silently
+        // and the seek then parks it at 0, paused. That silenced the pop and win after their first use.
+        p.seekTo(0).then(
+          () => p.play(),
+          () => p.play()
+        );
       } catch {
         // Feedback is never essential.
       }

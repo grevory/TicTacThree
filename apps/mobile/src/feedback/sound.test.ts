@@ -1,9 +1,14 @@
 import { setAudioModeAsync } from 'expo-audio';
 import { AUDIO_MODE, createSoundChannel, SOUND_FOR } from './sound';
 
-const fakePlayer = () => ({ play: jest.fn(), seekTo: jest.fn(() => Promise.resolve()) });
+const fakePlayer = () => ({ play: jest.fn(), seekTo: jest.fn((): Promise<void> => Promise.resolve()) });
 
 const NAMES = Object.keys(SOUND_FOR) as (keyof typeof SOUND_FOR)[];
+
+/** Lets pending promise callbacks (the play after a rewind) run. */
+const settle = async () => {
+  for (let i = 0; i < 5; i++) await Promise.resolve();
+};
 
 const setup = () => {
   const players: ReturnType<typeof fakePlayer>[] = [];
@@ -35,19 +40,58 @@ describe('sound channel', () => {
     expect(setAudioModeAsync).toHaveBeenCalledTimes(1);
   });
 
-  it.each(['drop', 'pop', 'win'] as const)('plays the %s sound from the start', (name) => {
+  it.each(['drop', 'pop', 'win'] as const)('plays the %s sound from the start', async (name) => {
     const { channel, playerFor } = setup();
     channel.play(
       name === 'win' ? { type: 'win', player: 'X', line: [0, 1, 2] } : { type: name, player: 'X', square: 4 }
     );
     expect(playerFor(name).seekTo).toHaveBeenCalledWith(0);
+    await settle();
     expect(playerFor(name).play).toHaveBeenCalledTimes(1);
   });
 
-  it('reuses each loaded sound rather than loading it again', () => {
+  it('waits for the rewind to land before playing, so a finished clip replays', async () => {
+    // A clip that already played to the end: its rewind takes a moment, as on iOS.
+    const { channel, playerFor } = setup();
+    channel.preload!();
+    let landed!: () => void;
+    playerFor('win').seekTo.mockReturnValueOnce(new Promise<void>((r) => (landed = r)));
+
+    channel.play({ type: 'win', player: 'O', line: [3, 4, 5] });
+    await settle();
+    expect(playerFor('win').play).not.toHaveBeenCalled(); // playing now would start from the end
+
+    landed();
+    await settle();
+    expect(playerFor('win').play).toHaveBeenCalledTimes(1);
+  });
+
+  it('plays the win again in a second game', async () => {
+    const { channel, playerFor } = setup();
+    const win = { type: 'win', player: 'X', line: [0, 1, 2] } as const;
+    channel.play(win);
+    await settle();
+    channel.play({ type: 'reset' });
+    channel.play(win);
+    await settle();
+    expect(playerFor('win').seekTo).toHaveBeenCalledTimes(2);
+    expect(playerFor('win').play).toHaveBeenCalledTimes(2);
+  });
+
+  it('still plays if the rewind fails', async () => {
+    const { channel, playerFor } = setup();
+    channel.preload!();
+    playerFor('pop').seekTo.mockReturnValueOnce(Promise.reject(new Error('seek failed')));
+    channel.play({ type: 'pop', player: 'X', square: 0 });
+    await settle();
+    expect(playerFor('pop').play).toHaveBeenCalledTimes(1);
+  });
+
+  it('reuses each loaded sound rather than loading it again', async () => {
     const { channel, makePlayer, playerFor } = setup();
     channel.play({ type: 'drop', player: 'X', square: 4 });
     channel.play({ type: 'drop', player: 'O', square: 0 });
+    await settle();
     expect(makePlayer).toHaveBeenCalledTimes(3); // preloaded on first play, never again
     expect(playerFor('drop').play).toHaveBeenCalledTimes(2);
   });
