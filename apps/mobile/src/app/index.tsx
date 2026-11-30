@@ -9,6 +9,8 @@ import { Confetti } from '../components/Confetti';
 import { GameStatus } from '../components/GameStatus';
 import { HelpIcon, SoundIcon, VibrationIcon } from '../components/Icons';
 import { PlayerCards } from '../components/PlayerCards';
+import { useFeedback } from '../feedback/useFeedback';
+import { useSettings } from '../feedback/useSettings';
 import { shouldOpenHowToPlayOnLaunch } from '../firstLaunch';
 import { fitBoard, SCREEN } from '../layout';
 
@@ -28,9 +30,9 @@ export default function Game() {
       if (open) router.push('/how-to-play');
     });
   }, []);
-  // Stubbed until M4 wires sound and haptics (and remembers these on the device).
-  const [sound, setSound] = useState(true);
-  const [vibration, setVibration] = useState(true);
+  // Sound and Vibration, remembered on this device, and the feedback they switch on and off.
+  const { settings, toggleSound, toggleVibration } = useSettings();
+  useFeedback(game, settings);
 
   const won = game.winner !== null;
   const playAgain = useRef<ComponentRef<typeof View>>(null);
@@ -97,17 +99,17 @@ export default function Game() {
             variant="icon"
             role="switch"
             accessibilityLabel="Sound"
-            accessibilityState={{ checked: sound }}
-            icon={<SoundIcon on={sound} />}
-            onPress={() => setSound((on) => !on)}
+            accessibilityState={{ checked: settings.sound }}
+            icon={<SoundIcon on={settings.sound} />}
+            onPress={toggleSound}
           />
           <ChunkyButton
             variant="icon"
             role="switch"
             accessibilityLabel="Vibration"
-            accessibilityState={{ checked: vibration }}
-            icon={<VibrationIcon on={vibration} />}
-            onPress={() => setVibration((on) => !on)}
+            accessibilityState={{ checked: settings.vibration }}
+            icon={<VibrationIcon on={settings.vibration} />}
+            onPress={toggleVibration}
           />
         </View>
         )}

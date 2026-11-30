@@ -7,3 +7,4 @@ export * from './pieces';
 export * from './contrast';
 export * from './useMatch';
 export * from './firstRun';
+export * from './settings';

@@ -1,5 +1,5 @@
 import { renderRouter, screen } from 'expo-router/testing-library';
-import { fireEvent, userEvent } from '@testing-library/react-native';
+import { act, fireEvent, userEvent } from '@testing-library/react-native';
 import { AccessibilityInfo, StyleSheet } from 'react-native';
 import { MIN_BOARD_WIDTH, SCREEN } from '../layout';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -66,6 +66,20 @@ describe('game screen', () => {
     await open();
     await userEvent.press(screen.getByRole('button', { name: 'How to play' }));
     expect(screen).toHavePathname('/how-to-play');
+  });
+
+  it('remembers a Sound or Vibration choice on the next launch', async () => {
+    await open();
+    await userEvent.press(screen.getByRole('switch', { name: 'Sound' }));
+    expect(screen.getByRole('switch', { name: 'Sound' })).not.toBeChecked();
+    await screen.unmount();
+
+    await open();
+    await act(async () => {
+      for (let i = 0; i < 10; i++) await Promise.resolve();
+    });
+    expect(screen.getByRole('switch', { name: 'Sound' })).not.toBeChecked();
+    expect(screen.getByRole('switch', { name: 'Vibration' })).toBeChecked();
   });
 
   it.each(['Sound', 'Vibration'])('has a %s switch that starts on and turns off', async (name) => {
