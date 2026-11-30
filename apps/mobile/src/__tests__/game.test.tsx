@@ -1,7 +1,15 @@
 import { renderRouter, screen } from 'expo-router/testing-library';
 import { act, fireEvent, userEvent } from '@testing-library/react-native';
 import { AccessibilityInfo, StyleSheet } from 'react-native';
+import * as Haptics from 'expo-haptics';
 import { MIN_BOARD_WIDTH, SCREEN } from '../layout';
+
+jest.mock('expo-haptics', () => ({
+  impactAsync: jest.fn(() => Promise.resolve()),
+  notificationAsync: jest.fn(() => Promise.resolve()),
+  ImpactFeedbackStyle: { Light: 'light', Medium: 'medium' },
+  NotificationFeedbackType: { Success: 'success' },
+}));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { HOW_TO_PLAY_SEEN_KEY, SQUARE_NAMES } from '@tictacthree/core';
 import Game from '../app/index';
@@ -80,6 +88,19 @@ describe('game screen', () => {
     });
     expect(screen.getByRole('switch', { name: 'Sound' })).not.toBeChecked();
     expect(screen.getByRole('switch', { name: 'Vibration' })).toBeChecked();
+  });
+
+  it('taps the phone when a piece drops in, and not once Vibration is off', async () => {
+    const impact = Haptics.impactAsync as jest.Mock;
+    impact.mockClear();
+    await open();
+    await play(4);
+    expect(impact).toHaveBeenCalledWith('light');
+
+    impact.mockClear();
+    await userEvent.press(screen.getByRole('switch', { name: 'Vibration' }));
+    await play(0);
+    expect(impact).not.toHaveBeenCalled();
   });
 
   it.each(['Sound', 'Vibration'])('has a %s switch that starts on and turns off', async (name) => {

@@ -10,7 +10,4 @@ export interface FeedbackChannels {
   sound: FeedbackChannel;
 }
 
-const silent: FeedbackChannel = { play: () => {} };
-
-/** Placeholders until expo-haptics (M4.2) and expo-audio (M4.3) are wired in. */
-export const defaultChannels: FeedbackChannels = { haptics: silent, sound: silent };
+export const silent: FeedbackChannel = { play: () => {} };
