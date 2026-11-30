@@ -10,6 +10,7 @@ cd TicTacThree
 npm install
 
 npm start          # web app dev server
+npm run mobile     # Expo dev server: scan the QR code with Expo Go
 npm test           # tests in every workspace
 npm run typecheck  # type-check every workspace
 npm run build      # production build of the web app (apps/web/dist)
@@ -19,7 +20,7 @@ Pushing to `main` deploys the web app to GitHub Pages (`.github/workflows/deploy
 
 ## 📁 Project Structure
 
-An npm-workspaces monorepo, so the web app and the upcoming Expo app share one game core.
+An npm-workspaces monorepo, so the web app and the Expo app share one game core.
 
 ```
 TicTacThree/
@@ -28,9 +29,11 @@ TicTacThree/
 │       └── src/       rules, screen-reader text, match tally, game events,
 │                      design tokens, piece artwork, useMatch hook
 ├── apps/
-│   └── web/           @tictacthree/web: Vite + React + Tailwind
-│       ├── index.html
-│       └── src/
+│   ├── web/           @tictacthree/web: Vite + React + Tailwind
+│   │   ├── index.html
+│   │   └── src/
+│   └── mobile/        @tictacthree/mobile: Expo + Expo Router + NativeWind
+│       └── src/app/   screens (one file per route)
 └── package.json       workspaces and root scripts
 ```
 
@@ -45,6 +48,7 @@ TicTacThree/
 ## 🛠 Technologies Used
 
 -   React 19, TypeScript
+-   Expo SDK 58, React Native, Expo Router, NativeWind
 -   Vite and Vitest
 -   Tailwind CSS
 -   npm workspaces
