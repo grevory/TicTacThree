@@ -8,7 +8,7 @@ describe('GameStatus', () => {
   const originalOS = Platform.OS;
 
   beforeEach(() => {
-    announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {});
+    announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions').mockImplementation(() => {});
   });
   afterEach(() => {
     announce.mockRestore();
@@ -38,10 +38,10 @@ describe('GameStatus', () => {
     const { rerender } = await render(<GameStatus game={newGame()} />);
     await rerender(<GameStatus game={deriveState([4])} />);
     expect(announce).toHaveBeenCalledTimes(1);
-    expect(announce).toHaveBeenCalledWith("O's turn. Get three in a row to win.");
+    expect(announce).toHaveBeenCalledWith("O's turn. Get three in a row to win.", { queue: true });
 
     await rerender(<GameStatus game={deriveState([0, 3, 1, 4, 2])} />);
-    expect(announce).toHaveBeenLastCalledWith('X wins! Across the top in 5 moves.');
+    expect(announce).toHaveBeenLastCalledWith('X wins! Across the top in 5 moves.', { queue: true });
   });
 
   it('does not announce when nothing it says has changed', async () => {

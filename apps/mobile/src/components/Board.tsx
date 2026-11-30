@@ -1,6 +1,17 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { colors, doomedSquare, lip, radii, squareLabel, type Game } from '@tictacthree/core';
+import Svg, { Line } from 'react-native-svg';
+import {
+  colors,
+  doomedSquare,
+  lip,
+  pieceColors,
+  radii,
+  squareLabel,
+  STRIKE_WIDTH,
+  strikeEnds,
+  type Game,
+} from '@tictacthree/core';
 import { Lip } from './Lip';
 import { Piece } from './Piece';
 
@@ -18,6 +29,8 @@ function Square({ game, index, scale, onPlay }: SquareProps) {
   const [pressed, setPressed] = useState(false);
   const piece = game.board[index];
   const playable = game.winner === null && piece === null;
+  // Tiles in the winning line take the winner's tint.
+  const tint = game.winner && game.line?.includes(index) ? pieceColors[game.winner] : null;
 
   return (
     <Pressable
@@ -32,11 +45,11 @@ function Square({ game, index, scale, onPlay }: SquareProps) {
       style={{ flex: 1 }}
     >
       <Lip
-        color={colors.tileLip}
+        color={tint ? tint.winLip : colors.tileLip}
         depth={lip.rest * scale}
         radius={DESIGN.tileRadius * scale}
         pressed={pressed && playable}
-        surfaceStyle={{ height: DESIGN.tile * scale, backgroundColor: colors.tile, alignItems: 'center', justifyContent: 'center' }}
+        surfaceStyle={{ height: DESIGN.tile * scale, backgroundColor: tint ? tint.win : colors.tile, alignItems: 'center', justifyContent: 'center' }}
       >
         {piece && <Piece player={piece} cracked={doomedSquare(game) === index} size={DESIGN.piece * scale} />}
       </Lip>
@@ -49,6 +62,47 @@ interface BoardProps {
   onPlay: (index: number) => void;
   /** Board width in pt. Defaults to the design's 342. */
   width?: number;
+}
+
+/**
+ * The gold strike through the winning line, drawn over the tiles. Decorative: the headline, the
+ * tinted tiles and the announcement already say who won. Board units (0-3, square centres at
+ * 0.5/1.5/2.5) from the core are mapped onto the real tile positions here.
+ */
+function Strike({ line, scale, width }: { line: readonly number[]; scale: number; width: number }) {
+  const padding = DESIGN.padding * scale;
+  const gap = DESIGN.gap * scale;
+  const tileW = (width - padding * 2 - gap * 2) / 3;
+  const tileH = DESIGN.tile * scale;
+  const pitchX = tileW + gap;
+  const pitchY = tileH + lip.rest * scale + gap;
+  const x = (u: number) => padding + tileW / 2 + (u - 0.5) * pitchX;
+  const y = (u: number) => padding + tileH / 2 + (u - 0.5) * pitchY;
+
+  const e = strikeEnds(line);
+  const [x1, y1, x2, y2] = [x(e.x1), y(e.y1), x(e.x2), y(e.y2)];
+  const strokeWidth = STRIKE_WIDTH * pitchX;
+  const height = padding * 2 + tileH * 3 + lip.rest * scale * 3 + gap * 2;
+  const lipOffset = 5 * scale;
+  // A short shine along the first quarter, nudged off the centre line like the canvas.
+  const [sx2, sy2] = [x1 + (x2 - x1) * 0.25, y1 + (y2 - y1) * 0.25];
+
+  return (
+    <View
+      testID="strike"
+      pointerEvents="none"
+      accessible={false}
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+      style={{ position: 'absolute', left: 0, top: 0 }}
+    >
+      <Svg width={width} height={height}>
+        <Line x1={x1} y1={y1 + lipOffset} x2={x2} y2={y2 + lipOffset} stroke={colors.goLip} strokeWidth={strokeWidth} strokeLinecap="round" />
+        <Line testID="strike-line" x1={x1} y1={y1} x2={x2} y2={y2} stroke={colors.go} strokeWidth={strokeWidth} strokeLinecap="round" />
+        <Line x1={x1 - 3 * scale} y1={y1 + 3 * scale} x2={sx2 - 3 * scale} y2={sy2 + 3 * scale} stroke={colors.shine} strokeOpacity={0.6} strokeWidth={4 * scale} strokeLinecap="round" />
+      </Svg>
+    </View>
+  );
 }
 
 /** The tray and its nine squares, read left to right, top to bottom. */
@@ -72,6 +126,7 @@ export function Board({ game, onPlay, width = DESIGN.width }: BoardProps) {
           ))}
         </View>
       ))}
+      {game.line && <Strike line={game.line} scale={scale} width={width} />}
     </Lip>
   );
 }

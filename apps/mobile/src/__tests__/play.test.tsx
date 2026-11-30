@@ -1,5 +1,6 @@
 import { renderRouter, screen } from 'expo-router/testing-library';
 import { userEvent } from '@testing-library/react-native';
+import { AccessibilityInfo } from 'react-native';
 import { SQUARE_NAMES } from '@tictacthree/core';
 import Home from '../app/index';
 import Play from '../app/play';
@@ -38,15 +39,12 @@ describe('game screen', () => {
     expect(screen.getByRole('heading', { name: "O's turn" })).toBeVisible();
   });
 
-  it('starts a new game from New game, keeping the tally', async () => {
+  it('starts over from New game mid-game', async () => {
     await open();
-    await play(0, 3, 1, 4, 2); // X wins
-    expect(screen.getByLabelText('Player 1, X, 1 win')).toBeVisible();
+    await play(4, 0);
     await userEvent.press(screen.getByRole('button', { name: 'New game' }));
     expect(screen.getAllByRole('button', { name: /, empty$/ })).toHaveLength(9);
     expect(screen.getByRole('heading', { name: "X's turn" })).toBeVisible();
-    await play(4, 0, 2, 8, 6); // X wins again
-    expect(screen.getByLabelText('Player 1, X, 2 wins')).toBeVisible();
   });
 
   it('opens How to play from ?', async () => {
@@ -63,5 +61,49 @@ describe('game screen', () => {
     expect(screen.getByRole('switch', { name })).not.toBeChecked();
     await userEvent.press(screen.getByRole('switch', { name }));
     expect(screen.getByRole('switch', { name })).toBeChecked();
+  });
+
+  describe('once someone wins', () => {
+    let focus: jest.SpyInstance;
+    beforeEach(() => {
+      focus = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent').mockImplementation(() => {});
+    });
+    afterEach(() => focus.mockRestore());
+
+    it('shows the win, tally and crown, with Play again in place of the bottom bar', async () => {
+      await open();
+      await play(0, 3, 1, 4, 2);
+      expect(screen.getByRole('heading', { name: 'X wins!' })).toBeVisible();
+      expect(screen.getByText('Across the top in 5 moves.')).toBeVisible();
+      expect(screen.getByLabelText('Player 1, X, 1 win')).toBeVisible();
+      expect(screen.getByRole('button', { name: 'Play again' })).toBeVisible();
+      expect(screen.queryByRole('button', { name: 'New game' })).toBeNull();
+      expect(screen.queryByRole('switch', { name: 'Sound' })).toBeNull();
+    });
+
+    it('moves screen-reader focus to Play again', async () => {
+      await open();
+      await play(0, 3, 1, 4, 2);
+      expect(focus).toHaveBeenCalledWith(expect.anything(), 'focus');
+    });
+
+    it('throws confetti that screen readers skip', async () => {
+      await open();
+      expect(screen.queryByTestId('confetti', { includeHiddenElements: true })).toBeNull();
+      await play(0, 3, 1, 4, 2);
+      const confetti = screen.getByTestId('confetti', { includeHiddenElements: true });
+      expect(confetti).not.toBeVisible();
+      expect(confetti.props.pointerEvents).toBe('none');
+    });
+
+    it('starts the next game from Play again, keeping the tally', async () => {
+      await open();
+      await play(0, 3, 1, 4, 2);
+      await userEvent.press(screen.getByRole('button', { name: 'Play again' }));
+      expect(screen.getAllByRole('button', { name: /, empty$/ })).toHaveLength(9);
+      expect(screen.getByRole('button', { name: 'New game' })).toBeVisible();
+      await play(4, 0, 2, 8, 6); // X wins again, corner to corner
+      expect(screen.getByLabelText('Player 1, X, 2 wins')).toBeVisible();
+    });
   });
 });

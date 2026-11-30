@@ -1,6 +1,6 @@
 import { render, screen, userEvent, within } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
-import { SQUARE_NAMES, useMatch } from '@tictacthree/core';
+import { colors, pieceColors, SQUARE_NAMES, useMatch } from '@tictacthree/core';
 import { Board } from './Board';
 
 /** A board driven by the real shared match logic. */
@@ -71,3 +71,44 @@ describe('Board', () => {
     expect(surfaces.filter((s) => s.height === 49)).toHaveLength(9);
   });
 });
+
+describe('Board once someone wins', () => {
+  const surfaceOf = (index: number) =>
+    StyleSheet.flatten(within(at(index)).getByTestId('lip-surface', { includeHiddenElements: true }).props.style);
+
+  it("tints the winning line in the winner's colour and leaves the rest", async () => {
+    await render(<Harness />);
+    await play(1, 0, 4, 2, 7); // X down the middle
+    [1, 4, 7].forEach((i) => expect(surfaceOf(i).backgroundColor).toBe(pieceColors.X.win));
+    [0, 2, 3].forEach((i) => expect(surfaceOf(i).backgroundColor).toBe(colors.tile));
+  });
+
+  it("uses O's tint when O wins", async () => {
+    await render(<Harness />);
+    await play(0, 3, 1, 4, 8, 5);
+    [3, 4, 5].forEach((i) => expect(surfaceOf(i).backgroundColor).toBe(pieceColors.O.win));
+  });
+
+  it('draws the strike only once the game is won, hidden from screen readers', async () => {
+    await render(<Harness />);
+    expect(screen.queryByTestId('strike', { includeHiddenElements: true })).toBeNull();
+    await play(1, 0, 4, 2, 7);
+    const strike = screen.getByTestId('strike', { includeHiddenElements: true });
+    expect(strike).not.toBeVisible();
+    expect(strike.props.pointerEvents).toBe('none');
+  });
+
+  it('runs the strike down the centre of the middle column, past the outer tiles, as on the canvas', async () => {
+    await render(<Harness />); // design width, 342
+    await play(1, 0, 4, 2, 7);
+    const { x1, y1, x2, y2, strokeWidth } = screen.getByTestId('strike-line', { includeHiddenElements: true }).props;
+    // Canvas: x 171, from y 44 to 300, 16 wide.
+    expect(x1).toBeCloseTo(171, 0);
+    expect(x2).toBeCloseTo(171, 0);
+    expect(y1).toBeGreaterThan(30);
+    expect(y1).toBeLessThan(63); // starts above the top tile's centre (14 + 49)
+    expect(y2).toBeGreaterThan(14 + 49 + 2 * (98 + 6 + 10)); // ends below the bottom tile's centre
+    expect(strokeWidth).toBeCloseTo(16, 0);
+  });
+});
+

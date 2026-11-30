@@ -1,10 +1,11 @@
-import { useState } from 'react';
-import { Text, useWindowDimensions, View } from 'react-native';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { AccessibilityInfo, Text, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useMatch } from '@tictacthree/core';
 import { Board } from '../components/Board';
 import { ChunkyButton } from '../components/ChunkyButton';
+import { Confetti } from '../components/Confetti';
 import { GameStatus } from '../components/GameStatus';
 import { HelpIcon, SoundIcon, VibrationIcon } from '../components/Icons';
 import { PlayerCards } from '../components/PlayerCards';
@@ -12,12 +13,20 @@ import { PlayerCards } from '../components/PlayerCards';
 /** Side padding from the design (24pt each side at 390 wide). */
 const SIDE = 24;
 
-/** The game screen, laid out as the "In play" artboard. */
+/** The game screen, laid out as the "In play" artboard, and as "Win moment" once someone wins. */
 export default function Play() {
   const { match, game, makeMove, rematch } = useMatch();
   // Stubbed until M4 wires sound and haptics (and remembers these on the device).
   const [sound, setSound] = useState(true);
   const [vibration, setVibration] = useState(true);
+
+  const won = game.winner !== null;
+  const playAgain = useRef<ComponentRef<typeof View>>(null);
+
+  // Like autofocus on web: once someone wins, screen-reader focus lands on Play again.
+  useEffect(() => {
+    if (won && playAgain.current) AccessibilityInfo.sendAccessibilityEvent(playAgain.current, 'focus');
+  }, [won]);
 
   const { width, height } = useWindowDimensions();
   // As wide as the screen allows, but never so tall that the rest of the screen is squeezed out.
@@ -25,6 +34,7 @@ export default function Play() {
 
   return (
     <SafeAreaView className="flex-1 bg-ttt-ground" edges={['top', 'bottom', 'left', 'right']}>
+      {won && <Confetti width={width} />}
       <View className="flex-1 justify-between" style={{ paddingHorizontal: SIDE, paddingTop: 12, paddingBottom: 16 }}>
         <View style={{ gap: 26 }}>
           <View className="flex-row items-center justify-between">
@@ -43,6 +53,10 @@ export default function Play() {
           <Board game={game} onPlay={makeMove} width={boardWidth} />
         </View>
 
+        {won ? (
+          // The design pairs Play again with Home; there's no Home button for now.
+          <ChunkyButton ref={playAgain} variant="go" label="Play again" onPress={rematch} />
+        ) : (
         <View className="flex-row items-center" style={{ gap: 12 }}>
           <View className="flex-1">
             <ChunkyButton label="New game" onPress={rematch} />
@@ -64,6 +78,7 @@ export default function Play() {
             onPress={() => setVibration((on) => !on)}
           />
         </View>
+        )}
       </View>
     </SafeAreaView>
   );

@@ -21,7 +21,8 @@ export function GameStatus({ game }: { game: Game }) {
   useEffect(() => {
     if (announcement === previous.current) return;
     previous.current = announcement;
-    if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(announcement);
+    // Queued, so it isn't cut off by whatever VoiceOver is reading (e.g. focus moving to Play again).
+    if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibilityWithOptions(announcement, { queue: true });
   }, [announcement]);
 
   const won = game.winner !== null;

@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from 'react';
-import { Pressable, Text, type AccessibilityState, type PressableProps } from 'react-native';
+import { useState, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { Pressable, Text, View, type AccessibilityState, type PressableProps } from 'react-native';
 import { colors, lip, radii } from '@tictacthree/core';
 import { Lip } from './Lip';
 
@@ -22,6 +22,8 @@ type ChunkyButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   /** An icon (decorative: hide it from screen readers) for icon buttons. */
   icon?: ReactNode;
   accessibilityState?: AccessibilityState;
+  /** For moving screen-reader focus here (React 19 passes ref as a normal prop). */
+  ref?: Ref<ComponentRef<typeof View>>;
 };
 
 export function ChunkyButton({ variant = 'primary', label, icon, disabled, accessibilityState, onPressIn, onPressOut, ...rest }: ChunkyButtonProps) {
