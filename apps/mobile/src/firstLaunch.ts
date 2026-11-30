@@ -1,7 +1,7 @@
 import { shouldAutoOpenHowToPlay } from '@tictacthree/core';
 import { deviceStore } from './storage';
 
-/** Checked once per app launch, so returning to Home later never reopens How to play by itself. */
+/** Checked once per app launch, so the game screen showing again never reopens How to play by itself. */
 let checked = false;
 
 /** True the first time it's called in a launch, if this device hasn't seen How to play yet. */

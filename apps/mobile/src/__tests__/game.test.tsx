@@ -1,13 +1,21 @@
 import { renderRouter, screen } from 'expo-router/testing-library';
 import { userEvent } from '@testing-library/react-native';
 import { AccessibilityInfo } from 'react-native';
-import { SQUARE_NAMES } from '@tictacthree/core';
-import Home from '../app/index';
-import Play from '../app/play';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { HOW_TO_PLAY_SEEN_KEY, SQUARE_NAMES } from '@tictacthree/core';
+import Game from '../app/index';
 import HowToPlay from '../app/how-to-play';
+import { resetLaunchCheck } from '../firstLaunch';
 
-const routes = { index: Home, play: Play, 'how-to-play': HowToPlay };
-const open = () => renderRouter(routes, { initialUrl: '/play' });
+const routes = { index: Game, 'how-to-play': HowToPlay };
+const open = () => renderRouter(routes, { initialUrl: '/' });
+
+// A device that has already seen How to play, so it doesn't open by itself (see firstRun.test).
+beforeEach(async () => {
+  resetLaunchCheck();
+  await AsyncStorage.clear();
+  await AsyncStorage.setItem(HOW_TO_PLAY_SEEN_KEY, '2026-11-30T00:00:00.000Z');
+});
 
 const at = (index: number) => screen.getByRole('button', { name: new RegExp(`^${SQUARE_NAMES[index]},`) });
 const play = async (...indexes: number[]) => {
@@ -15,6 +23,12 @@ const play = async (...indexes: number[]) => {
 };
 
 describe('game screen', () => {
+  it('is the first screen the app opens to', async () => {
+    await open();
+    expect(screen).toHavePathname('/');
+    expect(screen.getByRole('heading', { name: "X's turn" })).toBeVisible();
+  });
+
   it('lays out the header, player cards, status, board and bottom bar', async () => {
     await open();
     expect(screen.getByText('Tic Tac Three')).toBeVisible();

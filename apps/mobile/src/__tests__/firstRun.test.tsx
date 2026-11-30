@@ -3,12 +3,11 @@ import { act, userEvent } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import { HOW_TO_PLAY, HOW_TO_PLAY_SEEN_KEY } from '@tictacthree/core';
-import Home from '../app/index';
-import Play from '../app/play';
+import Game from '../app/index';
 import HowToPlay from '../app/how-to-play';
 import { resetLaunchCheck } from '../firstLaunch';
 
-const routes = { index: Home, play: Play, 'how-to-play': HowToPlay };
+const routes = { index: Game, 'how-to-play': HowToPlay };
 
 /** A fresh app launch: the once-per-launch check starts over, storage persists. */
 const launch = async () => {
@@ -25,7 +24,7 @@ const flushPromises = () =>
 beforeEach(() => AsyncStorage.clear());
 
 describe('How to play on first run', () => {
-  it('opens by itself on the first launch', async () => {
+  it('opens by itself over the game on the first launch', async () => {
     await launch();
     await waitFor(() => expect(screen).toHavePathname('/how-to-play'));
     expect(screen.getByRole('heading', { name: HOW_TO_PLAY.title })).toBeVisible();
@@ -62,12 +61,16 @@ describe('How to play on first run', () => {
     expect(await seen()).not.toBeNull();
   });
 
-  it('opens only once per launch, even when Home shows again', async () => {
+  it('opens only once per launch, even if the game screen shows again', async () => {
+    // Saving fails, so only the once-per-launch guard can keep it from reopening.
+    jest.spyOn(AsyncStorage, 'setItem').mockRejectedValueOnce(new Error('storage full'));
     await launch();
     await waitFor(() => expect(screen).toHavePathname('/how-to-play'));
     await act(async () => router.back());
-    await act(async () => router.push('/play'));
-    await act(async () => router.back());
+    // Simulate the game screen mounting again in the same launch.
+    await screen.unmount();
+    await renderRouter(routes, { initialUrl: '/' });
+    await flushPromises();
     expect(screen).toHavePathname('/');
   });
 
@@ -79,8 +82,8 @@ describe('How to play on first run', () => {
 
   it('comes back any time from ? on the game screen', async () => {
     await AsyncStorage.setItem(HOW_TO_PLAY_SEEN_KEY, '2026-11-30T00:00:00.000Z');
-    resetLaunchCheck();
-    await renderRouter(routes, { initialUrl: '/play' });
+    await launch();
+    await flushPromises();
     await userEvent.press(screen.getByRole('button', { name: 'How to play' }));
     expect(screen).toHavePathname('/how-to-play');
   });

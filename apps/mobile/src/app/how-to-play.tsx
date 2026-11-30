@@ -41,8 +41,8 @@ const BulbIcon = () => (
 );
 
 /**
- * How to play, as a sheet over the screen beneath (the "How to play" artboard). It opens by itself
- * on first launch (see Home), and however it closes (Got it, ×, swiping down, tapping outside,
+ * How to play, as a sheet over the game (the "How to play" artboard). It opens by itself on first
+ * launch (see the game screen), and however it closes (Got it, ×, swiping down, tapping outside,
  * Android Back) it's remembered on this device, because every one of those ends with this screen
  * going away. The ? button always brings it back.
  */
