@@ -1,7 +1,16 @@
 import { renderRouter, screen } from 'expo-router/testing-library';
-import { fireEvent, userEvent } from '@testing-library/react-native';
+import { act, fireEvent, userEvent } from '@testing-library/react-native';
 import { AccessibilityInfo, StyleSheet } from 'react-native';
+import * as Haptics from 'expo-haptics';
+import { createAudioPlayer } from 'expo-audio';
 import { MIN_BOARD_WIDTH, SCREEN } from '../layout';
+
+jest.mock('expo-haptics', () => ({
+  impactAsync: jest.fn(() => Promise.resolve()),
+  notificationAsync: jest.fn(() => Promise.resolve()),
+  ImpactFeedbackStyle: { Light: 'light', Medium: 'medium' },
+  NotificationFeedbackType: { Success: 'success' },
+}));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { HOW_TO_PLAY_SEEN_KEY, SQUARE_NAMES } from '@tictacthree/core';
 import Game from '../app/index';
@@ -66,6 +75,63 @@ describe('game screen', () => {
     await open();
     await userEvent.press(screen.getByRole('button', { name: 'How to play' }));
     expect(screen).toHavePathname('/how-to-play');
+  });
+
+  it('remembers a Sound or Vibration choice on the next launch', async () => {
+    await open();
+    await userEvent.press(screen.getByRole('switch', { name: 'Sound' }));
+    expect(screen.getByRole('switch', { name: 'Sound' })).not.toBeChecked();
+    await screen.unmount();
+
+    await open();
+    await act(async () => {
+      for (let i = 0; i < 10; i++) await Promise.resolve();
+    });
+    expect(screen.getByRole('switch', { name: 'Sound' })).not.toBeChecked();
+    expect(screen.getByRole('switch', { name: 'Vibration' })).toBeChecked();
+  });
+
+  it('taps the phone when a piece drops in, and not once Vibration is off', async () => {
+    const impact = Haptics.impactAsync as jest.Mock;
+    impact.mockClear();
+    await open();
+    await play(4);
+    expect(impact).toHaveBeenCalledWith('light');
+
+    impact.mockClear();
+    await userEvent.press(screen.getByRole('switch', { name: 'Vibration' }));
+    await play(0);
+    expect(impact).not.toHaveBeenCalled();
+  });
+
+  it("taps on the first move straight away, however recently an earlier game screen tapped", async () => {
+    // Regression: haptics were shared app-wide, so a tap just before (on CI, the previous test's)
+    // pushed this screen's first tap into a delay and the check ran before it fired.
+    const impact = Haptics.impactAsync as jest.Mock;
+    await open();
+    await play(4);
+    await screen.unmount();
+
+    impact.mockClear();
+    await open();
+    await play(4);
+    expect(impact).toHaveBeenCalledWith('light');
+  });
+
+  it('plays the drop sound for a move, and not once Sound is off', async () => {
+    await open();
+    // The app loads drop, pop and win (in that order) when the game screen appears.
+    const loaded = (createAudioPlayer as jest.Mock).mock.results.map((r) => r.value);
+    const drop = loaded[0];
+    drop.play.mockClear();
+
+    await play(4);
+    expect(drop.play).toHaveBeenCalledTimes(1);
+
+    drop.play.mockClear();
+    await userEvent.press(screen.getByRole('switch', { name: 'Sound' }));
+    await play(0);
+    expect(drop.play).not.toHaveBeenCalled();
   });
 
   it.each(['Sound', 'Vibration'])('has a %s switch that starts on and turns off', async (name) => {
