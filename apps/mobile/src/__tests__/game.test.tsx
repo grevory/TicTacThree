@@ -104,6 +104,20 @@ describe('game screen', () => {
     expect(impact).not.toHaveBeenCalled();
   });
 
+  it("taps on the first move straight away, however recently an earlier game screen tapped", async () => {
+    // Regression: haptics were shared app-wide, so a tap just before (on CI, the previous test's)
+    // pushed this screen's first tap into a delay and the check ran before it fired.
+    const impact = Haptics.impactAsync as jest.Mock;
+    await open();
+    await play(4);
+    await screen.unmount();
+
+    impact.mockClear();
+    await open();
+    await play(4);
+    expect(impact).toHaveBeenCalledWith('light');
+  });
+
   it('plays the drop sound for a move, and not once Sound is off', async () => {
     await open();
     // The app loads drop, pop and win (in that order) when the game screen appears.
