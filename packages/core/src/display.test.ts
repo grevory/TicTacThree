@@ -102,6 +102,10 @@ describe('hint', () => {
 });
 
 describe('HOW_TO_PLAY', () => {
+  it('tells the player how to open it again', () => {
+    expect(HOW_TO_PLAY.reopenHint).toBe('Open this again any time with the ? button.');
+  });
+
   it('describes the cracked piece, not the old fading', () => {
     const all = [...HOW_TO_PLAY.rules, HOW_TO_PLAY.tip].join(' ');
     expect(all).toMatch(/crack/);

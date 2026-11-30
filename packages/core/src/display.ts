@@ -72,4 +72,5 @@ export const HOW_TO_PLAY = {
   tipTitle: 'Strategy tip',
   tip: "A line that uses your cracked piece breaks on your next turn. Watch your opponent's oldest piece too: the square it leaves behind opens up.",
   close: 'Got it',
+  reopenHint: 'Open this again any time with the ? button.',
 } as const;

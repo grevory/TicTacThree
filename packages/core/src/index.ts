@@ -6,3 +6,4 @@ export * from './theme';
 export * from './pieces';
 export * from './contrast';
 export * from './useMatch';
+export * from './firstRun';
