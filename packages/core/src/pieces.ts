@@ -33,6 +33,11 @@ export const CRACK = [
  */
 export const STRIKE_OVERSHOOT = 0.2;
 export const STRIKE_WIDTH = 0.15;
+/**
+ * The strike is see-through, applied to the strike as a whole (lip, gold and shine together), so
+ * the winning pieces still show beneath it. On a diagonal it runs right along an X's stroke.
+ */
+export const STRIKE_OPACITY = 0.6;
 
 export const strikeEnds = (line: readonly number[]) => {
   const centre = (i: number) => ({ x: (i % 3) + 0.5, y: Math.floor(i / 3) + 0.5 });

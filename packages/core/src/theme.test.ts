@@ -1,6 +1,6 @@
 import { contrastRatio } from './contrast';
 import { colors as c, pieceColors } from './theme';
-import { CRACK, strikeEnds } from './pieces';
+import { CRACK, STRIKE_OPACITY, strikeEnds } from './pieces';
 import { LINES } from './rules';
 
 describe('contrastRatio', () => {
@@ -63,6 +63,13 @@ describe('crack', () => {
     const ys = CRACK[0].d.match(/\d+ (\d+)/g)!.map((p) => Number(p.split(' ')[1]));
     expect(Math.min(...ys)).toBeLessThan(30);
     expect(Math.max(...ys)).toBeGreaterThan(70);
+  });
+});
+
+describe('strike opacity', () => {
+  it('lets the pieces beneath show through without fading the strike away', () => {
+    expect(STRIKE_OPACITY).toBeGreaterThan(0.4);
+    expect(STRIKE_OPACITY).toBeLessThan(0.8);
   });
 });
 
