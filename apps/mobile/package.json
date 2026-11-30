@@ -43,6 +43,10 @@
     "typescript": "~6.0.3"
   },
   "jest": {
-    "preset": "jest-expo"
+    "preset": "jest-expo",
+    "resolver": "react-native-reanimated/jest/resolver",
+    "setupFiles": [
+      "./jest.setup.js"
+    ]
   }
 }

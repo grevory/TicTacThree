@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
 import {
   colors,
+  diffEvents,
   doomedSquare,
   lip,
   pieceColors,
@@ -11,9 +12,12 @@ import {
   STRIKE_WIDTH,
   strikeEnds,
   type Game,
+  type Player,
 } from '@tictacthree/core';
+import { useMotionAllowed } from '../motion';
+import { AnimatedPiece } from './AnimatedPiece';
 import { Lip } from './Lip';
-import { Piece } from './Piece';
+import { PopChips } from './PopChips';
 
 /** The design's board at 342pt wide; everything scales from these. */
 const DESIGN = { width: 342, padding: 14, gap: 10, tile: 98, piece: 78, tileRadius: radii.tile, trayRadius: radii.tray };
@@ -23,9 +27,12 @@ interface SquareProps {
   index: number;
   scale: number;
   onPlay: (index: number) => void;
+  /** The piece that just popped off this square, while its chips are flying. */
+  popped: { player: Player; id: number } | null;
+  onPopDone: (index: number) => void;
 }
 
-function Square({ game, index, scale, onPlay }: SquareProps) {
+function Square({ game, index, scale, onPlay, popped, onPopDone }: SquareProps) {
   const [pressed, setPressed] = useState(false);
   const piece = game.board[index];
   const playable = game.winner === null && piece === null;
@@ -51,7 +58,16 @@ function Square({ game, index, scale, onPlay }: SquareProps) {
         pressed={pressed && playable}
         surfaceStyle={{ height: DESIGN.tile * scale, backgroundColor: tint ? tint.win : colors.tile, alignItems: 'center', justifyContent: 'center' }}
       >
-        {piece && <Piece player={piece} cracked={doomedSquare(game) === index} size={DESIGN.piece * scale} />}
+        {piece && (
+          // Keyed by the move that placed it, so only a newly placed piece mounts (and drops in).
+          <AnimatedPiece
+            key={game.moves.lastIndexOf(index)}
+            player={piece}
+            cracked={doomedSquare(game) === index}
+            size={DESIGN.piece * scale}
+          />
+        )}
+        {popped && <PopChips key={popped.id} player={popped.player} size={DESIGN.tile * scale} onDone={() => onPopDone(index)} />}
       </Lip>
     </Pressable>
   );
@@ -110,6 +126,25 @@ export function Board({ game, onPlay, width = DESIGN.width }: BoardProps) {
   const scale = width / DESIGN.width;
   const gap = DESIGN.gap * scale;
   const rows = [0, 3, 6];
+  const moving = useMotionAllowed();
+
+  // Pops come from the shared game events, the same ones that will drive sound and haptics.
+  const [pops, setPops] = useState<Record<number, { player: Player; id: number }>>({});
+  const previous = useRef(game);
+  useEffect(() => {
+    const events = diffEvents(previous.current, game);
+    previous.current = game;
+    if (!moving || events.length === 0) return;
+    setPops((current) => {
+      let next = events.some((e) => e.type === 'reset') ? {} : { ...current };
+      for (const e of events) {
+        if (e.type === 'pop') next = { ...next, [e.square]: { player: e.player, id: game.moves.length } };
+      }
+      return next;
+    });
+  }, [game, moving]);
+  const clearPop = (index: number) =>
+    setPops(({ [index]: _done, ...rest }) => rest);
 
   return (
     <Lip
@@ -122,7 +157,15 @@ export function Board({ game, onPlay, width = DESIGN.width }: BoardProps) {
       {rows.map((start) => (
         <View key={start} style={{ flexDirection: 'row', gap }}>
           {[start, start + 1, start + 2].map((index) => (
-            <Square key={index} game={game} index={index} scale={scale} onPlay={onPlay} />
+            <Square
+              key={index}
+              game={game}
+              index={index}
+              scale={scale}
+              onPlay={onPlay}
+              popped={pops[index] ?? null}
+              onPopDone={clearPop}
+            />
           ))}
         </View>
       ))}
