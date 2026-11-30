@@ -23,6 +23,16 @@ import { PopChips } from './PopChips';
 /** The design's board at 342pt wide; everything scales from these. */
 const DESIGN = { width: 342, padding: 14, gap: 10, tile: 98, piece: 78, tileRadius: radii.tile, trayRadius: radii.tray };
 
+/** The board's full height (tray, three rows of lipped tiles, the tray's lip) at the design width. */
+const DESIGN_HEIGHT = DESIGN.padding * 2 + DESIGN.tile * 3 + lip.rest * 3 + DESIGN.gap * 2 + lip.tray;
+
+/** Everything scales together, so height is a fixed multiple of width. */
+export const boardHeightForWidth = (width: number) => (width * DESIGN_HEIGHT) / DESIGN.width;
+export const boardWidthForHeight = (height: number) => (height * DESIGN.width) / DESIGN_HEIGHT;
+
+/** Width of one tile at a given board width (tiles are square-ish: 98pt tall at 342pt wide). */
+export const tileSizeForWidth = (width: number) => (width - (DESIGN.padding * 2 + DESIGN.gap * 2) * (width / DESIGN.width)) / 3;
+
 interface SquareProps {
   game: Game;
   index: number;

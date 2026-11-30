@@ -1,6 +1,7 @@
 import { renderRouter, screen } from 'expo-router/testing-library';
-import { userEvent } from '@testing-library/react-native';
-import { AccessibilityInfo } from 'react-native';
+import { fireEvent, userEvent } from '@testing-library/react-native';
+import { AccessibilityInfo, StyleSheet } from 'react-native';
+import { MIN_BOARD_WIDTH, SCREEN } from '../layout';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { HOW_TO_PLAY_SEEN_KEY, SQUARE_NAMES } from '@tictacthree/core';
 import Game from '../app/index';
@@ -120,4 +121,45 @@ describe('game screen', () => {
       expect(screen.getByLabelText('Player 1, X, 2 wins')).toBeVisible();
     });
   });
+
+  describe('fitting the screen', () => {
+    const layout = async (testID: string, width: number, height: number) =>
+      fireEvent(screen.getByTestId(testID), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width, height } } });
+    /** The board is the only lipped box given an explicit width. */
+    const boardWidth = () =>
+      screen
+        .getAllByTestId('lip-box', { includeHiddenElements: true })
+        .map((b) => StyleSheet.flatten(b.props.style).width)
+        .find((w) => typeof w === 'number');
+
+    it('shrinks the board into the space left on a 320×568 phone, without scrolling', async () => {
+      await open();
+      await layout('game-scroll', 320, 548); // 568 minus the status bar
+      await layout('game-top', 272, 244);
+      await layout('game-bottom', 272, 57);
+      const available = 548 - SCREEN.top - SCREEN.bottom - SCREEN.gap * 2 - 244 - 57;
+      const width = boardWidth()!;
+      expect(width).toBeLessThan(272);
+      expect((width * 370) / 342).toBeLessThanOrEqual(available);
+      expect(screen.getByTestId('game-scroll').props.scrollEnabled).toBe(false);
+    });
+
+    it('keeps the smallest usable board and scrolls, rather than clipping, with very large text', async () => {
+      await open();
+      await layout('game-scroll', 320, 548);
+      await layout('game-top', 272, 430);
+      await layout('game-bottom', 272, 90);
+      expect(boardWidth()).toBe(MIN_BOARD_WIDTH);
+      expect(screen.getByTestId('game-scroll').props.scrollEnabled).toBe(true);
+    });
+
+    it('fills the width on a roomy phone', async () => {
+      await open();
+      await layout('game-scroll', 390, 763);
+      await layout('game-top', 342, 244);
+      await layout('game-bottom', 342, 57);
+      expect(boardWidth()).toBe(342);
+    });
+  });
 });
+

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { AccessibilityInfo, Text, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, ScrollView, Text, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useMatch } from '@tictacthree/core';
@@ -10,9 +10,9 @@ import { GameStatus } from '../components/GameStatus';
 import { HelpIcon, SoundIcon, VibrationIcon } from '../components/Icons';
 import { PlayerCards } from '../components/PlayerCards';
 import { shouldOpenHowToPlayOnLaunch } from '../firstLaunch';
+import { fitBoard, SCREEN } from '../layout';
 
-/** Side padding from the design (24pt each side at 390 wide). */
-const SIDE = 24;
+const heightOf = (e: LayoutChangeEvent) => e.nativeEvent.layout.height;
 
 /**
  * The game screen, and the app's first screen: laid out as the "In play" artboard, and as
@@ -40,15 +40,34 @@ export default function Game() {
     if (won && playAgain.current) AccessibilityInfo.sendAccessibilityEvent(playAgain.current, 'focus');
   }, [won]);
 
+  // Size the board from the space actually left: the safe-area viewport minus the measured blocks
+  // above and below it (which don't depend on the board, so this can't loop). Until the first
+  // layout, the window and the design's default block heights stand in.
   const { width, height } = useWindowDimensions();
-  // As wide as the screen allows, but never so tall that the rest of the screen is squeezed out.
-  const boardWidth = Math.min(width - SIDE * 2, height * 0.45, 460);
+  const [viewport, setViewport] = useState({ width, height });
+  const [topHeight, setTopHeight] = useState(244);
+  const [bottomHeight, setBottomHeight] = useState(57);
+  const board = fitBoard({ viewportWidth: viewport.width, viewportHeight: viewport.height, topHeight, bottomHeight });
 
   return (
     <SafeAreaView className="flex-1 bg-ttt-ground" edges={['top', 'bottom', 'left', 'right']}>
       {won && <Confetti width={width} />}
-      <View className="flex-1 justify-between" style={{ paddingHorizontal: SIDE, paddingTop: 12, paddingBottom: 16 }}>
-        <View style={{ gap: 26 }}>
+      {/* Scrolls only when even the smallest usable board can't fit (tiny screens, very large text). */}
+      <ScrollView
+        testID="game-scroll"
+        scrollEnabled={board.overflows}
+        alwaysBounceVertical={false}
+        onLayout={(e) => setViewport({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
+        contentContainerStyle={{
+          flexGrow: 1,
+          justifyContent: 'space-between',
+          gap: SCREEN.gap,
+          paddingHorizontal: SCREEN.side,
+          paddingTop: SCREEN.top,
+          paddingBottom: SCREEN.bottom,
+        }}
+      >
+        <View testID="game-top" style={{ gap: 26 }} onLayout={(e) => setTopHeight(heightOf(e))}>
           <View className="flex-row items-center justify-between">
             {/* Balances the ? button so the title stays centred. */}
             <View style={{ width: 48 }} />
@@ -62,9 +81,10 @@ export default function Game() {
         </View>
 
         <View className="items-center">
-          <Board game={game} onPlay={makeMove} width={boardWidth} />
+          <Board game={game} onPlay={makeMove} width={board.width} />
         </View>
 
+        <View testID="game-bottom" onLayout={(e) => setBottomHeight(heightOf(e))}>
         {won ? (
           // The design pairs Play again with Home; there's no Home button for now.
           <ChunkyButton ref={playAgain} variant="go" label="Play again" onPress={rematch} />
@@ -91,7 +111,8 @@ export default function Game() {
           />
         </View>
         )}
-      </View>
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
