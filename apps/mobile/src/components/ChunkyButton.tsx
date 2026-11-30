@@ -4,13 +4,15 @@ import { colors, lip, radii } from '@tictacthree/core';
 import { Lip } from './Lip';
 
 /**
- * The design's three buttons: gold for the main action, purple for the rest, and square icon buttons.
- * Every height is at least 48pt, above the 44pt minimum touch target.
+ * The design's buttons: gold for the main action, purple for the rest, square icon buttons, and the
+ * white close button on sheets. Every one is at least the 44pt minimum touch target.
  */
 const VARIANTS = {
   go: { surface: colors.go, lip: colors.goLip, depth: lip.rest, height: 60, radius: radii.card, text: 'text-ttt-ink font-display-bold text-[22px]' },
   primary: { surface: colors.button, lip: colors.buttonLip, depth: lip.small, height: 52, radius: radii.button, text: 'text-ttt-on-ground font-display-semibold text-[19px]' },
   icon: { surface: colors.button, lip: colors.buttonLip, depth: lip.small, height: 48, radius: radii.iconButton, text: '' },
+  /** The white × on light sheets. */
+  close: { surface: colors.cardActive, lip: colors.tileLip, depth: 4, height: 44, radius: 14, text: '' },
 } as const;
 
 export type ChunkyButtonVariant = keyof typeof VARIANTS;
@@ -29,7 +31,8 @@ type ChunkyButtonProps = Omit<PressableProps, 'children' | 'style'> & {
 export function ChunkyButton({ variant = 'primary', label, icon, disabled, accessibilityState, onPressIn, onPressOut, ...rest }: ChunkyButtonProps) {
   const v = VARIANTS[variant];
   const [pressed, setPressed] = useState(false);
-  const size = variant === 'icon' ? { width: v.height } : null;
+  const square = variant === 'icon' || variant === 'close';
+  const size = square ? { width: v.height } : null;
 
   return (
     <Pressable
@@ -52,7 +55,7 @@ export function ChunkyButton({ variant = 'primary', label, icon, disabled, acces
         depth={v.depth}
         radius={v.radius}
         pressed={pressed}
-        surfaceStyle={{ minHeight: v.height, backgroundColor: v.surface, alignItems: 'center', justifyContent: 'center', paddingHorizontal: variant === 'icon' ? 0 : 20 }}
+        surfaceStyle={{ minHeight: v.height, backgroundColor: v.surface, alignItems: 'center', justifyContent: 'center', paddingHorizontal: square ? 0 : 20 }}
       >
         {icon}
         {label ? <Text className={v.text}>{label}</Text> : null}

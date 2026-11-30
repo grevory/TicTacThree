@@ -24,7 +24,17 @@ export default function RootLayout() {
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.ground } }}>
-      <Stack.Screen name="how-to-play" options={{ presentation: 'formSheet' }} />
+      {/* A native sheet: swipe down, tap outside or Android Back all close it, sized to its content. */}
+      <Stack.Screen
+        name="how-to-play"
+        options={{
+          presentation: 'formSheet',
+          sheetAllowedDetents: 'fitToContents',
+          sheetGrabberVisible: true,
+          sheetCornerRadius: 34,
+          contentStyle: { backgroundColor: colors.tile },
+        }}
+      />
     </Stack>
   );
 }

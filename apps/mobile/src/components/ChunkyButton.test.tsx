@@ -32,8 +32,9 @@ describe('ChunkyButton', () => {
     ['go', colors.go, colors.goLip, 60],
     ['primary', colors.button, colors.buttonLip, 52],
     ['icon', colors.button, colors.buttonLip, 48],
+    ['close', colors.cardActive, colors.tileLip, 44],
   ] as const)('draws the %s variant in its design colours, at least 44pt tall', async (variant, fill, lipColour, height) => {
-    await render(<ChunkyButton variant={variant} label={variant === 'icon' ? undefined : 'Go'} accessibilityLabel="Go" />);
+    await render(<ChunkyButton variant={variant} label={variant === 'icon' || variant === 'close' ? undefined : 'Go'} accessibilityLabel="Go" />);
     expect(surface().backgroundColor).toBe(fill);
     expect(surface().minHeight).toBe(height);
     expect(surface().minHeight).toBeGreaterThanOrEqual(44);

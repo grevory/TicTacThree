@@ -1,5 +1,8 @@
 import { renderRouter, screen } from 'expo-router/testing-library';
 import { userEvent } from '@testing-library/react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { HOW_TO_PLAY_SEEN_KEY } from '@tictacthree/core';
+import { resetLaunchCheck } from '../firstLaunch';
 import Home from '../app/index';
 import Play from '../app/play';
 import HowToPlay from '../app/how-to-play';
@@ -7,6 +10,13 @@ import HowToPlay from '../app/how-to-play';
 const routes = { index: Home, play: Play, 'how-to-play': HowToPlay };
 
 describe('routes', () => {
+  // A device that has already seen How to play, so it doesn't open by itself (see firstRun.test).
+  beforeEach(async () => {
+    resetLaunchCheck();
+    await AsyncStorage.clear();
+    await AsyncStorage.setItem(HOW_TO_PLAY_SEEN_KEY, '2026-11-30T00:00:00.000Z');
+  });
+
   it('opens on Home', async () => {
     await renderRouter(routes, { initialUrl: '/' });
     expect(screen).toHavePathname('/');

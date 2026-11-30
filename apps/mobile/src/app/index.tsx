@@ -1,9 +1,18 @@
-import { Link } from 'expo-router';
+import { useEffect } from 'react';
+import { Link, router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { shouldOpenHowToPlayOnLaunch } from '../firstLaunch';
 
 // Placeholder Home: the designed screen arrives in a later step.
 export default function Home() {
+  // First launch on this device: open How to play over Home.
+  useEffect(() => {
+    shouldOpenHowToPlayOnLaunch().then((open) => {
+      if (open) router.push('/how-to-play');
+    });
+  }, []);
+
   return (
     <SafeAreaView className="flex-1 bg-ttt-ground px-6">
       <View className="flex-1 items-center justify-center gap-8">
