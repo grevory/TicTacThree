@@ -2,6 +2,7 @@ import { renderRouter, screen } from 'expo-router/testing-library';
 import { act, fireEvent, userEvent } from '@testing-library/react-native';
 import { AccessibilityInfo, StyleSheet } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import { createAudioPlayer } from 'expo-audio';
 import { MIN_BOARD_WIDTH, SCREEN } from '../layout';
 
 jest.mock('expo-haptics', () => ({
@@ -101,6 +102,22 @@ describe('game screen', () => {
     await userEvent.press(screen.getByRole('switch', { name: 'Vibration' }));
     await play(0);
     expect(impact).not.toHaveBeenCalled();
+  });
+
+  it('plays the drop sound for a move, and not once Sound is off', async () => {
+    await open();
+    // The app loads drop, pop and win (in that order) when the game screen appears.
+    const loaded = (createAudioPlayer as jest.Mock).mock.results.map((r) => r.value);
+    const drop = loaded[0];
+    drop.play.mockClear();
+
+    await play(4);
+    expect(drop.play).toHaveBeenCalledTimes(1);
+
+    drop.play.mockClear();
+    await userEvent.press(screen.getByRole('switch', { name: 'Sound' }));
+    await play(0);
+    expect(drop.play).not.toHaveBeenCalled();
   });
 
   it.each(['Sound', 'Vibration'])('has a %s switch that starts on and turns off', async (name) => {
