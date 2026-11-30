@@ -11,6 +11,16 @@ const flush = () =>
 
 beforeEach(() => AsyncStorage.clear());
 
+/** Holds the next storage read open until the returned function is called, so a test can act mid-load. */
+const slowNextRead = () => {
+  let finish!: () => void;
+  const realGet = AsyncStorage.getItem;
+  jest.spyOn(AsyncStorage, 'getItem').mockImplementationOnce(
+    (key: string) => new Promise((resolve) => (finish = () => resolve(realGet(key))))
+  );
+  return () => finish();
+};
+
 describe('useSettings', () => {
   it('starts with sound and vibration on', async () => {
     const { result } = await renderHook(() => useSettings());
@@ -35,10 +45,50 @@ describe('useSettings', () => {
     expect(JSON.parse((await AsyncStorage.getItem(SETTINGS_KEY))!)).toEqual({ sound: false, vibration: false });
   });
 
+  it('keeps the saved Sound when Vibration is flipped before loading finishes', async () => {
+    // The reviewer's case: saved { sound: false, vibration: true }, Vibration flipped early.
+    await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify({ sound: false, vibration: true }));
+    const finishRead = slowNextRead();
+    const { result } = await renderHook(() => useSettings());
+    await act(async () => result.current.toggleVibration()); // while storage is still being read
+    finishRead();
+    await flush();
+    expect(result.current.settings).toEqual({ sound: false, vibration: false });
+    expect(JSON.parse((await AsyncStorage.getItem(SETTINGS_KEY))!)).toEqual({ sound: false, vibration: false });
+  });
+
+  it('writes nothing until the saved settings have been read', async () => {
+    await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify({ sound: false, vibration: true }));
+    const finishRead = slowNextRead();
+    const setItem = jest.spyOn(AsyncStorage, 'setItem');
+    setItem.mockClear();
+
+    const { result } = await renderHook(() => useSettings());
+    await act(async () => result.current.toggleVibration());
+    await flush();
+    expect(setItem).not.toHaveBeenCalled(); // the untouched default Sound must not be written
+
+    finishRead();
+    await flush();
+    expect(setItem).toHaveBeenCalledTimes(1);
+    expect(JSON.parse((await AsyncStorage.getItem(SETTINGS_KEY))!)).toEqual({ sound: false, vibration: false });
+  });
+
+  it('saves nothing on load when nothing was changed', async () => {
+    await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify({ sound: false, vibration: true }));
+    const setItem = jest.spyOn(AsyncStorage, 'setItem');
+    setItem.mockClear();
+    await renderHook(() => useSettings());
+    await flush();
+    expect(setItem).not.toHaveBeenCalled();
+  });
+
   it('keeps a change made before the saved settings finish loading', async () => {
     await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify({ sound: true, vibration: true }));
+    const finishRead = slowNextRead();
     const { result } = await renderHook(() => useSettings());
-    await act(async () => result.current.toggleSound()); // before the load resolves
+    await act(async () => result.current.toggleSound()); // while storage is still being read
+    finishRead();
     await flush();
     expect(result.current.settings.sound).toBe(false);
   });
