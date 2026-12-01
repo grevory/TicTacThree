@@ -1,0 +1,21 @@
+# Sound and Vibration are remembered on the device.
+appId: com.greg.activelink.TicTacThree
+---
+- launchApp:
+    clearState: true
+- tapOn: "Got it"
+- assertVisible:
+    text: "Sound"
+    checked: true
+- tapOn: "Sound"
+- assertVisible:
+    text: "Sound"
+    checked: false
+- stopApp
+- launchApp
+- assertVisible:
+    text: "Sound"
+    checked: false
+- assertVisible:
+    text: "Vibration"
+    checked: true

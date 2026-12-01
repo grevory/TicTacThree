@@ -1,0 +1,20 @@
+# How to play opens by itself on the first launch, and stays closed once it's been closed.
+appId: com.greg.activelink.TicTacThree
+---
+- launchApp:
+    clearState: true
+- assertVisible: "How to play"
+- assertVisible: "Got it"
+- tapOn: "Got it"
+- assertVisible: "X's turn"
+- assertNotVisible: "Got it"
+# Quit and open again: storage remembers it was seen.
+- stopApp
+- launchApp
+- assertVisible: "X's turn"
+- assertNotVisible: "Got it"
+# ? always brings it back.
+- tapOn: "How to play"
+- assertVisible: "Got it"
+- tapOn: "Close"
+- assertNotVisible: "Got it"
