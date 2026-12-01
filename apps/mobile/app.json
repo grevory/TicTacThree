@@ -2,6 +2,7 @@
   "expo": {
     "name": "Tic Tac Three",
     "slug": "tictacthree",
+    "owner": "greg.activelink",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -51,6 +52,11 @@
           "enableBackgroundPlayback": false
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "675d6012-d9b4-4fc0-963a-c06af3206c7a"
+      }
+    }
   }
 }

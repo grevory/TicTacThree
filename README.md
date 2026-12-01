@@ -18,6 +18,8 @@ npm run build      # production build of the web app (apps/web/dist)
 
 Pushing to `main` deploys the web app to GitHub Pages (`.github/workflows/deploy.yml`).
 
+Before a mobile release, run the [device checklist](apps/mobile/DEVICE_CHECKLIST.md) on a real iPhone and Android phone: screen readers, large text, Reduce Motion, sound and haptics. The [Maestro flows](apps/mobile/.maestro/README.md) cover the same journeys automatically on a real build.
+
 ## 📁 Project Structure
 
 An npm-workspaces monorepo, so the web app and the Expo app share one game core.
