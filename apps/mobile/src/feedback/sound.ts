@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 import type { GameEvent } from '@tictacthree/core';
 import type { FeedbackChannel } from './channels';
@@ -20,18 +21,44 @@ const isSound = (type: GameEvent['type']): type is SoundName => type in SOUND_FO
  */
 export const AUDIO_MODE = { playsInSilentMode: false, interruptionMode: 'mixWithOthers' } as const;
 
-export const createSoundChannel = (makePlayer: typeof createAudioPlayer = createAudioPlayer): FeedbackChannel => {
+type Options = {
+  /**
+   * Play each clip once, silently, as it loads. On Android a player's first play spends about the
+   * first 100ms starting its audio output, which swallows the whole clack (80ms) and pop (120ms):
+   * the first of each was silent and only the second was heard. iOS doesn't need it.
+   */
+  warmUp?: boolean;
+};
+
+export const createSoundChannel = (
+  makePlayer: typeof createAudioPlayer = createAudioPlayer,
+  { warmUp = Platform.OS === 'android' }: Options = {}
+): FeedbackChannel => {
   const players: Partial<Record<SoundName, AudioPlayer>> = {};
   let ready = false;
 
   const player = (name: SoundName) => (players[name] ??= makePlayer(SOUND_FOR[name]));
 
+  const warm = () => {
+    for (const p of Object.values(players)) {
+      try {
+        p.volume = 0; // the first real play turns it back up
+        p.play();
+      } catch {
+        // Feedback is never essential.
+      }
+    }
+  };
+
   const preload = () => {
     if (ready) return;
     ready = true;
-    setAudioModeAsync(AUDIO_MODE).catch(() => {});
+    // Warm up only once the mode is set: before that, Android would take audio focus for the silent
+    // play and pause the player's music.
+    const modeSet = setAudioModeAsync(AUDIO_MODE).catch(() => {});
     try {
       (Object.keys(SOUND_FOR) as SoundName[]).forEach(player);
+      if (warmUp) modeSet.then(warm);
     } catch {
       // No audio on this device: sounds stay quiet, the game carries on.
     }
@@ -44,6 +71,7 @@ export const createSoundChannel = (makePlayer: typeof createAudioPlayer = create
       try {
         preload();
         const p = player(event.type);
+        p.volume = 1; // after a silent warm-up
         // Rewind, and only play once the rewind has landed. seekTo is asynchronous on iOS: playing
         // straight away starts from the end of a clip that already finished, so it "plays" silently
         // and the seek then parks it at 0, paused. That silenced the pop and win after their first use.

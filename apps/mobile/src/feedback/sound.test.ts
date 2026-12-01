@@ -1,7 +1,7 @@
 import { setAudioModeAsync } from 'expo-audio';
 import { AUDIO_MODE, createSoundChannel, SOUND_FOR } from './sound';
 
-const fakePlayer = () => ({ play: jest.fn(), seekTo: jest.fn((): Promise<void> => Promise.resolve()) });
+const fakePlayer = () => ({ volume: 1, play: jest.fn(), seekTo: jest.fn((): Promise<void> => Promise.resolve()) });
 
 const NAMES = Object.keys(SOUND_FOR) as (keyof typeof SOUND_FOR)[];
 
@@ -10,7 +10,7 @@ const settle = async () => {
   for (let i = 0; i < 5; i++) await Promise.resolve();
 };
 
-const setup = () => {
+const setup = (warmUp = false) => {
   const players: ReturnType<typeof fakePlayer>[] = [];
   const makePlayer = jest.fn(() => {
     const p = fakePlayer();
@@ -18,7 +18,7 @@ const setup = () => {
     return p;
   });
   // The fake only needs the parts the channel uses.
-  const channel = createSoundChannel(makePlayer as unknown as Parameters<typeof createSoundChannel>[0]);
+  const channel = createSoundChannel(makePlayer as unknown as Parameters<typeof createSoundChannel>[0], { warmUp });
   // Under Jest every .wav import is the same stub, so players are told apart by load order.
   return { channel, makePlayer, playerFor: (name: keyof typeof SOUND_FOR) => players[NAMES.indexOf(name)] };
 };
@@ -101,6 +101,48 @@ describe('sound channel', () => {
     channel.preload!();
     channel.play({ type: 'reset' });
     (['drop', 'pop', 'win'] as const).forEach((n) => expect(playerFor(n).play).not.toHaveBeenCalled());
+  });
+
+  describe('warm-up (Android)', () => {
+    it('plays every clip once, silently, as it loads', async () => {
+      const { channel, playerFor } = setup(true);
+      channel.preload!();
+      await settle();
+      NAMES.forEach((n) => {
+        expect(playerFor(n).play).toHaveBeenCalledTimes(1);
+        expect(playerFor(n).volume).toBe(0);
+      });
+    });
+
+    it('waits for the audio mode, so the silent play never pauses other audio', async () => {
+      let modeSet!: () => void;
+      (setAudioModeAsync as jest.Mock).mockReturnValueOnce(new Promise<void>((r) => (modeSet = r)));
+      const { channel, playerFor } = setup(true);
+      channel.preload!();
+      await settle();
+      expect(playerFor('drop').play).not.toHaveBeenCalled();
+      modeSet();
+      await settle();
+      expect(playerFor('drop').play).toHaveBeenCalledTimes(1);
+    });
+
+    it('turns a clip back up for its first real play', async () => {
+      const { channel, playerFor } = setup(true);
+      channel.preload!();
+      await settle();
+      channel.play({ type: 'pop', player: 'X', square: 0 });
+      await settle();
+      expect(playerFor('pop').volume).toBe(1);
+      expect(playerFor('pop').seekTo).toHaveBeenCalledWith(0);
+      expect(playerFor('pop').play).toHaveBeenCalledTimes(2); // the warm-up, then the real one
+    });
+
+    it('is off unless asked for (iOS)', async () => {
+      const { channel, playerFor } = setup();
+      channel.preload!();
+      await settle();
+      NAMES.forEach((n) => expect(playerFor(n).play).not.toHaveBeenCalled());
+    });
   });
 
   it('carries on silently when the device has no audio', () => {

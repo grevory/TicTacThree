@@ -8,6 +8,6 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 
 // expo-audio reaches for its native module on import; tests get silent players instead.
 jest.mock('expo-audio', () => ({
-  createAudioPlayer: jest.fn(() => ({ play: jest.fn(), seekTo: jest.fn(() => Promise.resolve()) })),
+  createAudioPlayer: jest.fn(() => ({ volume: 1, play: jest.fn(), seekTo: jest.fn(() => Promise.resolve()) })),
   setAudioModeAsync: jest.fn(() => Promise.resolve()),
 }));

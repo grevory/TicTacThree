@@ -87,6 +87,8 @@ Remove animations (or Color and motion).
 
 - [ ] Placing a piece: a soft clack and a light tap. A piece popping off: a pop and a firmer tap,
       felt as a separate tap from the clack. A win: the chime and the success buzz.
+- [ ] Right after launch, the **very first** placement clacks and the first pop pops (on Android
+      these used to be silent).
 - [ ] Play two or three games: the pop and the win chime play **every** game, not just the first.
 - [ ] iPhone **silent switch** on (or Android silent or vibrate mode): no sounds. Haptics still
       work.
