@@ -1,0 +1,18 @@
+# The game's twist: with 3 pieces down, the oldest is flagged, and placing a 4th removes it.
+appId: com.greg.activelink.TicTacThree
+---
+- launchApp:
+    clearState: true
+- tapOn: "Got it"
+- tapOn: "Top left, empty"
+- tapOn: "Middle left, empty"
+- tapOn: "Top middle, empty"
+- tapOn: "Center, empty"
+- tapOn: "Middle right, empty"
+- tapOn: "Bottom right, empty"
+- assertVisible: "Top left, X, leaves on your next move"
+- assertVisible: "Place a piece and your cracked X pops off."
+- tapOn: "Bottom left, empty"
+- assertVisible: "Top left, empty"
+- assertVisible: "Bottom left, X"
+- assertVisible: "Middle left, O, leaves on your next move"

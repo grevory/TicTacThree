@@ -1,0 +1,21 @@
+# A full game played by screen-reader labels: X wins across the top, then Play again keeps the tally.
+appId: com.greg.activelink.TicTacThree
+---
+- launchApp:
+    clearState: true
+- tapOn: "Got it"
+- assertVisible: "Player 1, X, your turn"
+- tapOn: "Top left, empty"
+- assertVisible: "Top left, X"
+- assertVisible: "Player 2, O, your turn"
+- tapOn: "Middle left, empty"
+- tapOn: "Top middle, empty"
+- tapOn: "Center, empty"
+- tapOn: "Top right, empty"
+- assertVisible: "X wins!"
+- assertVisible: "Across the top in 5 moves."
+- assertVisible: "Player 1, X, 1 win"
+- tapOn: "Play again"
+- assertVisible: "X's turn"
+- assertVisible: "Top left, empty"
+- assertVisible: "Player 1, X, your turn"

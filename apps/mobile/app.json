@@ -2,30 +2,48 @@
   "expo": {
     "name": "Tic Tac Three",
     "slug": "tictacthree",
+    "owner": "greg.activelink",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "scheme": "tictacthree",
     "ios": {
-      "supportsTablet": true
+      "bundleIdentifier": "com.greg.activelink.TicTacThree",
+      "supportsTablet": true,
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
+      "package": "com.greg.activelink.TicTacThree",
       "adaptiveIcon": {
         "backgroundColor": "#5B3FD9",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "scheme": "tictacthree",
     "plugins": [
       "expo-router",
       "expo-font",
-      "expo-splash-screen",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#5B3FD9"
+        }
+      ],
       [
         "expo-audio",
         {
@@ -34,6 +52,11 @@
           "enableBackgroundPlayback": false
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "675d6012-d9b4-4fc0-963a-c06af3206c7a"
+      }
+    }
   }
 }
