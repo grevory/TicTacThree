@@ -1,7 +1,13 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import TicTacThree from './TicTacThree';
-import { SQUARE_NAMES } from '@tictacthree/core';
+import { HOW_TO_PLAY_SEEN_KEY, SQUARE_NAMES, STRIKE_OPACITY } from '@tictacthree/core';
+
+// A browser that has already seen How to play, so it doesn't open over the game (see HowToPlay.test).
+beforeEach(() => {
+  localStorage.clear();
+  localStorage.setItem(HOW_TO_PLAY_SEEN_KEY, '2026-11-30T00:00:00.000Z');
+});
 
 /** The square at board index 0-8, found by its screen-reader name ("Top left, …"). */
 const at = (index: number) => screen.getByRole('button', { name: new RegExp(`^${SQUARE_NAMES[index]},`) });
@@ -114,5 +120,93 @@ describe('TicTacThree pieces', () => {
     expect(at(2).querySelector('svg')).toBeNull();
     // No text glyph: the label alone tells screen readers what's there.
     expect(at(0)).not.toHaveTextContent('X');
+  });
+});
+
+describe('TicTacThree design', () => {
+  beforeEach(() => {
+    user = userEvent.setup();
+    render(<TicTacThree />);
+  });
+
+  it('opens How to play from a named ? button in the header', async () => {
+    const help = screen.getByRole('button', { name: 'How to play' });
+    expect(help).toContainHTML('svg');
+    expect(help).not.toHaveTextContent(/\S/); // icon only: the name comes from aria-label
+  });
+
+  it('draws squares as lipped tiles on the tray', () => {
+    expect(screen.getByRole('group', { name: 'Board' })).toHaveClass('bg-ttt-tray', 'shadow-lip-tray');
+    expect(at(0)).toHaveClass('bg-ttt-tile', 'shadow-lip-tile');
+  });
+
+  it("tints the winning line in the winner's colour and dims nothing else", async () => {
+    await play(0, 3, 1, 4, 2); // X across the top
+    [0, 1, 2].forEach((i) => expect(at(i)).toHaveClass('bg-ttt-x-win'));
+    [3, 4].forEach((i) => {
+      expect(at(i)).toHaveClass('bg-ttt-tile');
+      expect(at(i).className).not.toMatch(/opacity-/);
+    });
+  });
+
+  it("uses O's tint when O wins", async () => {
+    await play(0, 3, 1, 4, 8, 5);
+    [3, 4, 5].forEach((i) => expect(at(i)).toHaveClass('bg-ttt-o-win'));
+  });
+
+  it('uses the chunky buttons: purple New game, then gold Play again', async () => {
+    expect(screen.getByRole('button', { name: 'New game' })).toHaveClass('bg-ttt-button', 'shadow-lip-button');
+    await play(0, 3, 1, 4, 2);
+    expect(screen.getByRole('button', { name: 'Play again' })).toHaveClass('bg-ttt-go', 'shadow-lip-go');
+  });
+});
+
+describe('TicTacThree player cards and win moment', () => {
+  beforeEach(() => {
+    user = userEvent.setup();
+    render(<TicTacThree />);
+  });
+
+  it('reads each player card as one phrase, and raises the card whose turn it is', async () => {
+    expect(screen.getByText('Player 1, X, your turn')).toHaveClass('sr-only');
+    expect(screen.getByText('Player 2, O, waiting')).toBeInTheDocument();
+    expect(screen.getByTestId('player-card-X')).toHaveClass('-translate-y-1', 'bg-ttt-card-active');
+    await play(4);
+    expect(screen.getByText('Player 2, O, your turn')).toBeInTheDocument();
+    expect(screen.getByTestId('player-card-O')).toHaveClass('-translate-y-1');
+    expect(screen.getByTestId('player-card-X')).toHaveClass('bg-ttt-card-idle');
+  });
+
+  it('shows the headline in the design style, with a readable hint', () => {
+    const status = screen.getByRole('status');
+    expect(within(status).getByRole('heading', { level: 2, name: "X's turn" })).toHaveClass('text-ttt-on-ground');
+    expect(within(status).getByText('Get three in a row to win.')).toHaveClass('text-ttt-on-ground-soft');
+  });
+
+  it('turns the headline gold and pulses it (unless Reduce Motion is on) once someone wins', async () => {
+    await play(0, 3, 1, 4, 2);
+    const heading = screen.getByRole('heading', { level: 2, name: 'X wins!' });
+    expect(heading).toHaveClass('text-ttt-go', 'motion-safe:animate-pulse-win');
+  });
+
+  it('crowns the winner and keeps the tally across Play again', async () => {
+    await play(0, 3, 1, 4, 2);
+    expect(screen.getByText('Player 1, X, 1 win')).toBeInTheDocument();
+    expect(within(screen.getByTestId('player-card-X')).getByTestId('crown')).toHaveAttribute('aria-hidden', 'true');
+
+    await user.click(screen.getByRole('button', { name: 'Play again' }));
+    expect(screen.queryByTestId('crown')).not.toBeInTheDocument();
+    await play(4, 0, 2, 8, 6); // X wins again, corner to corner
+    expect(screen.getByText('Player 1, X, 2 wins')).toBeInTheDocument();
+  });
+
+  it('draws the see-through gold strike and confetti only once someone wins, hidden from screen readers', async () => {
+    expect(screen.queryByTestId('strike')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('confetti')).not.toBeInTheDocument();
+    await play(0, 3, 1, 4, 2);
+    const strike = screen.getByTestId('strike');
+    expect(strike).toHaveAttribute('aria-hidden', 'true');
+    expect(strike.style.opacity).toBe(String(STRIKE_OPACITY));
+    expect(screen.getByTestId('confetti')).toHaveAttribute('aria-hidden', 'true');
   });
 });

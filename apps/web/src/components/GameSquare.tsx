@@ -2,8 +2,8 @@ import React from 'react';
 import type { Player } from '@tictacthree/core';
 import { Piece } from './Piece';
 
-/** How a square reads once the game is over: part of the winning line, or faded behind it. */
-export type SquareOutcome = 'win' | 'dim' | null;
+/** Once the game is won, squares in the winning line take the winner's tint. Nothing is dimmed. */
+export type SquareOutcome = 'win' | null;
 
 interface GameSquareProps {
   index: number;
@@ -19,22 +19,19 @@ interface GameSquareProps {
 }
 
 const WIN_STYLE: Record<Player, string> = {
-  X: 'bg-emerald-100 border-emerald-500 motion-safe:scale-105 shadow-xl',
-  O: 'bg-pink-100 border-pink-500 motion-safe:scale-105 shadow-xl',
+  X: 'bg-ttt-x-win shadow-lip-x-win',
+  O: 'bg-ttt-o-win shadow-lip-o-win',
 };
 
 export const GameSquare: React.FC<GameSquareProps> = ({ index, value, label, doomed, playable, outcome, onClick }) => {
+  // A lipped tile on the tray. The focus ring is white with a gap, so it shows on both tile and tray.
   const base =
-    'w-full aspect-square border-4 flex items-center justify-center transition-[background-color,border-color,opacity,box-shadow] motion-safe:transition-all duration-300 shadow-md focus:outline-none focus-visible:ring-4 focus-visible:ring-purple-400 focus-visible:ring-offset-2';
+    'w-full aspect-square rounded-tile flex items-center justify-center transition-[transform,box-shadow,background-color] duration-75 focus:outline-none focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white';
 
-  const interaction = playable
-    ? 'cursor-pointer motion-safe:hover:scale-105 motion-safe:active:scale-95 hover:bg-purple-50'
-    : 'cursor-default';
+  // A playable tile sinks onto its lip when pressed, like the mobile app.
+  const interaction = playable ? 'cursor-pointer active:translate-y-1 active:shadow-lip-tile-pressed' : 'cursor-default';
 
-  const look =
-    outcome === 'win' && value ? WIN_STYLE[value] :
-    outcome === 'dim' ? 'bg-white border-purple-600 opacity-30' :
-    'bg-white border-purple-600';
+  const look = outcome === 'win' && value ? WIN_STYLE[value] : 'bg-ttt-tile shadow-lip-tile';
 
   return (
     // aria-disabled rather than disabled, so filled squares stay focusable and still read out their piece.
