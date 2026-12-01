@@ -1,7 +1,13 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import TicTacThree from './TicTacThree';
-import { SQUARE_NAMES, STRIKE_OPACITY } from '@tictacthree/core';
+import { HOW_TO_PLAY_SEEN_KEY, SQUARE_NAMES, STRIKE_OPACITY } from '@tictacthree/core';
+
+// A browser that has already seen How to play, so it doesn't open over the game (see HowToPlay.test).
+beforeEach(() => {
+  localStorage.clear();
+  localStorage.setItem(HOW_TO_PLAY_SEEN_KEY, '2026-11-30T00:00:00.000Z');
+});
 
 /** The square at board index 0-8, found by its screen-reader name ("Top left, …"). */
 const at = (index: number) => screen.getByRole('button', { name: new RegExp(`^${SQUARE_NAMES[index]},`) });
