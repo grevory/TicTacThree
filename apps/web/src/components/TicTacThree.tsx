@@ -1,6 +1,7 @@
 import React from 'react';
 import { useGameLogic } from '../hooks/useGameLogic';
 import { doomedSquare, headline, hint, squareLabel, type Player } from '@tictacthree/core';
+import { ChunkyButton } from './ChunkyButton';
 import { GameSquare, type SquareOutcome } from './GameSquare';
 import { HowToPlay } from './HowToPlay';
 
@@ -18,21 +19,20 @@ const TicTacThree = () => {
   const isOver = winner !== null;
   const doomed = doomedSquare(game);
 
-  const outcomeFor = (index: number): SquareOutcome => {
-    if (!winningLine) return null;
-    return winningLine.includes(index) ? 'win' : 'dim';
-  };
+  const outcomeFor = (index: number): SquareOutcome => (winningLine?.includes(index) ? 'win' : null);
 
   const statusTone = STATUS_TONE[tonePlayer];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-600 via-blue-600 to-teal-500 flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl shadow-2xl p-5 sm:p-8 max-w-md w-full">
-        <div className="text-center mb-4">
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mb-1">
-            Tic Tac Three
-          </h1>
-          <HowToPlay />
+    <div className="min-h-dvh bg-ttt-ground flex justify-center px-6 pt-4 pb-6">
+      <main className="w-full max-w-[420px] flex flex-col justify-between gap-5">
+        <div className="text-center">
+          <header className="flex items-center justify-between mb-4">
+            {/* Balances the ? button so the title stays centred. */}
+            <span className="w-12" aria-hidden="true" />
+            <h1 className="font-display font-bold text-2xl text-ttt-on-ground">Tic Tac Three</h1>
+            <HowToPlay />
+          </header>
           {/* Headline and hint are announced together, so a screen reader hears what this turn means. */}
           <div className="mt-2 flex flex-col items-center gap-1" role="status" aria-live="polite" aria-atomic="true">
             <div className={`px-4 py-1 rounded-full ring-2 text-lg font-semibold transition-colors duration-300 ${statusTone}`}>
@@ -42,7 +42,12 @@ const TicTacThree = () => {
           </div>
         </div>
 
-        <div role="group" aria-label="Board" className="grid grid-cols-3 gap-2 mb-4 mx-auto w-[min(80vw,50vh)] max-w-full">
+        {/* The tray. Rows are spaced by the tile gap plus the tiles' lip, as on the canvas. */}
+        <div
+          role="group"
+          aria-label="Board"
+          className="grid grid-cols-3 gap-x-[10px] gap-y-4 p-[14px] pb-5 mx-auto w-[min(100%,46dvh,460px)] rounded-tray bg-ttt-tray shadow-lip-tray"
+        >
           {board.map((square, index) => (
             <GameSquare
               key={index}
@@ -57,26 +62,17 @@ const TicTacThree = () => {
           ))}
         </div>
 
+        {/* Different keys, so Play again mounts fresh on a win and its autoFocus fires. */}
         {isOver ? (
-          <button
-            onClick={resetGame}
-            autoFocus
-            className="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold py-3 px-6 rounded-xl hover:from-purple-600 hover:to-pink-600 transition-colors motion-safe:transition-all duration-200 motion-safe:hover:scale-105 motion-safe:active:scale-95 shadow-lg"
-          >
-            🎮 Play again
-          </button>
+          <ChunkyButton key="play-again" variant="go" onClick={resetGame} autoFocus className="w-full">
+            Play again
+          </ChunkyButton>
         ) : (
-          <div className="flex justify-center">
-            <button
-              onClick={resetGame}
-              className="text-sm text-gray-500 hover:text-purple-600 underline-offset-4 hover:underline px-2 py-1 rounded"
-            >
-              New game
-            </button>
-          </div>
+          <ChunkyButton key="new-game" onClick={resetGame} className="w-full">
+            New game
+          </ChunkyButton>
         )}
-
-      </div>
+      </main>
     </div>
   );
 };

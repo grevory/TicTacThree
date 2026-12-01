@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import { HOW_TO_PLAY } from '@tictacthree/core';
+import { ChunkyButton, HelpIcon } from './ChunkyButton';
 
 export const HowToPlay: React.FC = () => {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -9,13 +10,9 @@ export const HowToPlay: React.FC = () => {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={open}
-        className="text-sm text-purple-600 underline underline-offset-2 hover:text-purple-800"
-      >
-        {HOW_TO_PLAY.title}
-      </button>
+      <ChunkyButton variant="icon" onClick={open} aria-label={HOW_TO_PLAY.title}>
+        <HelpIcon />
+      </ChunkyButton>
 
       <dialog
         ref={dialogRef}

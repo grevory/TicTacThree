@@ -116,3 +116,41 @@ describe('TicTacThree pieces', () => {
     expect(at(0)).not.toHaveTextContent('X');
   });
 });
+
+describe('TicTacThree design', () => {
+  beforeEach(() => {
+    user = userEvent.setup();
+    render(<TicTacThree />);
+  });
+
+  it('opens How to play from a named ? button in the header', async () => {
+    const help = screen.getByRole('button', { name: 'How to play' });
+    expect(help).toContainHTML('svg');
+    expect(help).not.toHaveTextContent(/\S/); // icon only: the name comes from aria-label
+  });
+
+  it('draws squares as lipped tiles on the tray', () => {
+    expect(screen.getByRole('group', { name: 'Board' })).toHaveClass('bg-ttt-tray', 'shadow-lip-tray');
+    expect(at(0)).toHaveClass('bg-ttt-tile', 'shadow-lip-tile');
+  });
+
+  it("tints the winning line in the winner's colour and dims nothing else", async () => {
+    await play(0, 3, 1, 4, 2); // X across the top
+    [0, 1, 2].forEach((i) => expect(at(i)).toHaveClass('bg-ttt-x-win'));
+    [3, 4].forEach((i) => {
+      expect(at(i)).toHaveClass('bg-ttt-tile');
+      expect(at(i).className).not.toMatch(/opacity-/);
+    });
+  });
+
+  it("uses O's tint when O wins", async () => {
+    await play(0, 3, 1, 4, 8, 5);
+    [3, 4, 5].forEach((i) => expect(at(i)).toHaveClass('bg-ttt-o-win'));
+  });
+
+  it('uses the chunky buttons: purple New game, then gold Play again', async () => {
+    expect(screen.getByRole('button', { name: 'New game' })).toHaveClass('bg-ttt-button', 'shadow-lip-button');
+    await play(0, 3, 1, 4, 2);
+    expect(screen.getByRole('button', { name: 'Play again' })).toHaveClass('bg-ttt-go', 'shadow-lip-go');
+  });
+});
