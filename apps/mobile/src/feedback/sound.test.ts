@@ -137,6 +137,34 @@ describe('sound channel', () => {
       expect(playerFor('pop').play).toHaveBeenCalledTimes(2); // the warm-up, then the real one
     });
 
+    it('never mutes a clip that was asked to play before the warm-up ran', async () => {
+      // The first move lands while the audio mode is still being set.
+      let modeSet!: () => void;
+      (setAudioModeAsync as jest.Mock).mockReturnValueOnce(new Promise<void>((r) => (modeSet = r)));
+      const { channel, playerFor } = setup(true);
+      channel.preload!();
+      channel.play({ type: 'drop', player: 'X', square: 4 });
+      await settle();
+      modeSet();
+      await settle();
+      expect(playerFor('drop').volume).toBe(1);
+      expect(playerFor('drop').play).toHaveBeenCalledTimes(1); // the real one only, no warm-up
+      expect(playerFor('pop').volume).toBe(0); // the others still warm up
+    });
+
+    it('turns the volume up when the rewind lands, after any warm-up', async () => {
+      const { channel, playerFor } = setup(true);
+      channel.preload!();
+      let landed!: () => void;
+      playerFor('pop').seekTo.mockReturnValueOnce(new Promise<void>((r) => (landed = r)));
+      channel.play({ type: 'pop', player: 'X', square: 0 });
+      await settle();
+      landed();
+      await settle();
+      expect(playerFor('pop').volume).toBe(1);
+      expect(playerFor('pop').play).toHaveBeenCalledTimes(1);
+    });
+
     it('is off unless asked for (iOS)', async () => {
       const { channel, playerFor } = setup();
       channel.preload!();

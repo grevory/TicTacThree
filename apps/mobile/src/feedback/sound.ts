@@ -39,8 +39,12 @@ export const createSoundChannel = (
 
   const player = (name: SoundName) => (players[name] ??= makePlayer(SOUND_FOR[name]));
 
+  /** Clips asked to play for real. A warm-up that lands after that request would mute it. */
+  const requested = new Set<SoundName>();
+
   const warm = () => {
-    for (const p of Object.values(players)) {
+    for (const [name, p] of Object.entries(players) as [SoundName, AudioPlayer][]) {
+      if (requested.has(name)) continue;
       try {
         p.volume = 0; // the first real play turns it back up
         p.play();
@@ -69,16 +73,17 @@ export const createSoundChannel = (
     play(event) {
       if (!isSound(event.type)) return;
       try {
+        requested.add(event.type);
         preload();
         const p = player(event.type);
-        p.volume = 1; // after a silent warm-up
         // Rewind, and only play once the rewind has landed. seekTo is asynchronous on iOS: playing
         // straight away starts from the end of a clip that already finished, so it "plays" silently
         // and the seek then parks it at 0, paused. That silenced the pop and win after their first use.
-        p.seekTo(0).then(
-          () => p.play(),
-          () => p.play()
-        );
+        const start = () => {
+          p.volume = 1; // turned down by the warm-up
+          p.play();
+        };
+        p.seekTo(0).then(start, start);
       } catch {
         // Feedback is never essential.
       }
