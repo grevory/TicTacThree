@@ -1,10 +1,10 @@
 import { useCallback, useReducer } from 'react';
 import { canPlay } from './rules';
-import { matchReducer, newMatch } from './match';
+import { FRIEND, matchReducer, newMatch, type Mode } from './match';
 
-/** React wrapper around core/match.ts: the current game plus the win tally. */
-export const useMatch = () => {
-  const [match, dispatch] = useReducer(matchReducer, undefined, newMatch);
+/** React wrapper around core/match.ts: the current game plus the win tally. The mode is fixed for the match. */
+export const useMatch = (mode: Mode = FRIEND) => {
+  const [match, dispatch] = useReducer(matchReducer, mode, newMatch);
 
   /** Places the current player's piece. Returns false (and changes nothing) if the move isn't allowed. */
   const makeMove = useCallback(

@@ -170,11 +170,11 @@ describe('TicTacThree player cards and win moment', () => {
   it('reads each player card as one phrase, and raises the card whose turn it is', async () => {
     expect(screen.getByText('Player 1, X, your turn')).toHaveClass('sr-only');
     expect(screen.getByText('Player 2, O, waiting')).toBeInTheDocument();
-    expect(screen.getByTestId('player-card-X')).toHaveClass('-translate-y-1', 'bg-ttt-card-active');
+    expect(screen.getByTestId('player-card-p1')).toHaveClass('-translate-y-1', 'bg-ttt-card-active');
     await play(4);
     expect(screen.getByText('Player 2, O, your turn')).toBeInTheDocument();
-    expect(screen.getByTestId('player-card-O')).toHaveClass('-translate-y-1');
-    expect(screen.getByTestId('player-card-X')).toHaveClass('bg-ttt-card-idle');
+    expect(screen.getByTestId('player-card-p2')).toHaveClass('-translate-y-1');
+    expect(screen.getByTestId('player-card-p1')).toHaveClass('bg-ttt-card-idle');
   });
 
   it('shows the headline in the design style, with a readable hint', () => {
@@ -192,7 +192,7 @@ describe('TicTacThree player cards and win moment', () => {
   it('crowns the winner and keeps the tally across Play again', async () => {
     await play(0, 3, 1, 4, 2);
     expect(screen.getByText('Player 1, X, 1 win')).toBeInTheDocument();
-    expect(within(screen.getByTestId('player-card-X')).getByTestId('crown')).toHaveAttribute('aria-hidden', 'true');
+    expect(within(screen.getByTestId('player-card-p1')).getByTestId('crown')).toHaveAttribute('aria-hidden', 'true');
 
     await user.click(screen.getByRole('button', { name: 'Play again' }));
     expect(screen.queryByTestId('crown')).not.toBeInTheDocument();

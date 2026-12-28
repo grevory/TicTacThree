@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { colors, lip, PLAYER_NAMES, playerCardLabel, playerStatus, radii, type Match, type Player } from '@tictacthree/core';
+import { colors, lip, nameOf, PEOPLE, personOf, pieceOf, playerCardLabel, playerStatus, radii, type Match, type Person } from '@tictacthree/core';
 import { Lip } from './Lip';
 import { Piece } from './Piece';
 
@@ -35,20 +35,20 @@ function Crown() {
 
 interface PlayerCardProps {
   match: Match;
-  player: Player;
+  person: Person;
 }
 
-/** One player's card: raised and white on their turn (or when they've won), sunk and purple otherwise. */
-export function PlayerCard({ match, player }: PlayerCardProps) {
+/** One person's card: raised and white on their turn (or when they've won), sunk and purple otherwise. */
+export function PlayerCard({ match, person }: PlayerCardProps) {
   const { game } = match;
-  const active = game.current === player; // the winner stays current once the game is won
-  const won = game.winner === player;
+  const active = personOf(match, game.current) === person; // the winner stays current once the game is won
+  const won = game.winner !== null && personOf(match, game.winner) === person;
 
   return (
     <View
       accessible
-      accessibilityLabel={playerCardLabel(match, player)}
-      testID={`player-card-${player}`}
+      accessibilityLabel={playerCardLabel(match, person)}
+      testID={`player-card-${person}`}
       style={{ flex: 1, minWidth: 0, transform: [{ translateY: active ? -4 : 0 }] }}
     >
       <Lip
@@ -64,11 +64,11 @@ export function PlayerCard({ match, player }: PlayerCardProps) {
           paddingHorizontal: 14,
         }}
       >
-        <Piece player={player} size={40} />
+        <Piece player={pieceOf(match, person)} size={40} />
         <View style={{ flexShrink: 1, gap: 2 }}>
-          <Text className={`font-display-semibold text-lg ${active ? 'text-ttt-ink' : 'text-ttt-on-ground'}`}>{PLAYER_NAMES[player]}</Text>
+          <Text className={`font-display-semibold text-lg ${active ? 'text-ttt-ink' : 'text-ttt-on-ground'}`}>{nameOf(match, person)}</Text>
           <Text className={`font-body-bold text-[13px] ${active ? 'text-ttt-ink-soft' : 'text-ttt-on-ground-soft'}`}>
-            {playerStatus(match, player)}
+            {playerStatus(match, person)}
           </Text>
         </View>
       </Lip>
@@ -77,12 +77,13 @@ export function PlayerCard({ match, player }: PlayerCardProps) {
   );
 }
 
-/** Both cards side by side, Player 1 (X) first. */
+/** Both cards side by side: Player 1 (or You) first, whichever piece they have this game. */
 export function PlayerCards({ match }: { match: Match }) {
   return (
     <View style={{ flexDirection: 'row', gap: 12 }}>
-      <PlayerCard match={match} player="X" />
-      <PlayerCard match={match} player="O" />
+      {PEOPLE.map((person) => (
+        <PlayerCard key={person} match={match} person={person} />
+      ))}
     </View>
   );
 }

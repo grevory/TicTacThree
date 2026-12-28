@@ -58,8 +58,8 @@ class App {
 
     add('Tic Tac Three');
     add('How to play'); // the ? button
-    add(playerCardLabel(this.match, 'X'));
-    add(playerCardLabel(this.match, 'O'));
+    add(playerCardLabel(this.match, 'p1'));
+    add(playerCardLabel(this.match, 'p2'));
     add(headline(game));
     add(hint(game));
     game.board.forEach((_, i) => add(squareLabel(game, i)));

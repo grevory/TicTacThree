@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react';
+import { computer } from './match';
 import { useMatch } from './useMatch';
 
 const setup = () => renderHook(() => useMatch());
@@ -22,13 +23,20 @@ describe('useMatch', () => {
   it('keeps the tally on rematch and clears it on reset', () => {
     const hook = setup();
     play(hook, 0, 3, 1, 4, 2);
-    expect(hook.result.current.scores).toEqual({ X: 1, O: 0 });
+    expect(hook.result.current.scores).toEqual({ p1: 1, p2: 0 });
 
     act(() => hook.result.current.rematch());
     expect(hook.result.current.game.moves).toEqual([]);
-    expect(hook.result.current.scores).toEqual({ X: 1, O: 0 });
+    expect(hook.result.current.scores).toEqual({ p1: 1, p2: 0 });
 
     act(() => hook.result.current.reset());
-    expect(hook.result.current.scores).toEqual({ X: 0, O: 0 });
+    expect(hook.result.current.scores).toEqual({ p1: 0, p2: 0 });
+  });
+
+  it('plays the mode it was given, and keeps it on reset', () => {
+    const hook = renderHook(() => useMatch(computer('hard')));
+    expect(hook.result.current.match.mode).toEqual(computer('hard'));
+    act(() => hook.result.current.reset());
+    expect(hook.result.current.match.mode).toEqual(computer('hard'));
   });
 });
