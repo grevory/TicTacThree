@@ -1,6 +1,7 @@
 import { deriveState } from './rules';
 import {
   computer,
+  computerMoveText,
   FRIEND,
   isComputerTurn,
   matchHeadline,
@@ -180,5 +181,21 @@ describe('a match against the computer', () => {
     expect(matchSquareLabel(thinking, 5)).toBe('Middle right, X');
     // Your turn: the usual labels.
     expect(matchSquareLabel(newMatch(vs), 4)).toBe('Center, empty');
+  });
+});
+
+describe('computerMoveText', () => {
+  const vs = computer('easy');
+
+  it("names the square the computer just played", () => {
+    expect(computerMoveText(runIn(vs, ...moves(0, 4)))).toBe('Computer played center.');
+    // Game 2: the computer is X and moves first.
+    expect(computerMoveText(runIn(vs, { type: 'rematch' }, ...moves(8)))).toBe('Computer played bottom right.');
+  });
+
+  it('says nothing after your own move, at the start, or with a friend', () => {
+    expect(computerMoveText(runIn(vs, ...moves(0)))).toBeNull();
+    expect(computerMoveText(newMatch(vs))).toBeNull();
+    expect(computerMoveText(run(...moves(0, 4)))).toBeNull();
   });
 });

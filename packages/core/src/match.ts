@@ -114,3 +114,15 @@ export const matchSquareLabel = (match: Match, index: number): string => {
   if (doomedSquare(game) === index) return `${squareName(index)}, ${piece}, leaves on the computer's next move`;
   return `${squareName(index)}, ${piece}`;
 };
+
+/**
+ * Said before the status when the computer has just moved, e.g. "Computer played center.", so a
+ * screen-reader user knows where it went without hunting for it. Null otherwise.
+ */
+export const computerMoveText = (match: Match): string | null => {
+  const { moves } = match.game;
+  if (match.mode.kind !== 'computer' || moves.length === 0) return null;
+  const mover: Player = moves.length % 2 === 1 ? 'X' : 'O';
+  if (personOf(match, mover) !== 'p2') return null;
+  return `Computer played ${squareName(moves[moves.length - 1]).toLowerCase()}.`;
+};
