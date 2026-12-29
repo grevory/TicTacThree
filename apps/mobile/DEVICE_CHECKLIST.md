@@ -90,8 +90,9 @@ Remove animations (or Color and motion).
 - [ ] Right after launch, the **very first** placement clacks and the first pop pops (on Android
       these used to be silent).
 - [ ] Play two or three games: the pop and the win chime play **every** game, not just the first.
-- [ ] iPhone **silent switch** on (or Android silent or vibrate mode): no sounds. Haptics still
-      work.
+- [ ] iPhone **silent switch** on: no sounds. Haptics still work.
+- [ ] Android on **vibrate** or **Do Not Disturb**, media volume up: sounds still play (Android
+      games follow media volume). Media volume all the way down: no sounds.
 - [ ] Turn **Sound** off in the game: no sounds. Turn **Vibration** off: no taps. Quit and reopen:
       both switches are as you left them.
 - [ ] iOS Settings › Sounds & Haptics › System Haptics off: no taps from the game.

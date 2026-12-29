@@ -15,11 +15,18 @@ type SoundName = keyof typeof SOUND_FOR;
 const isSound = (type: GameEvent['type']): type is SoundName => type in SOUND_FOR;
 
 /**
- * How the game's audio behaves: muted by the iPhone's silent switch and Android's silent or vibrate
- * mode (expo-audio plays through them by default), and mixed with whatever else is playing, so
- * someone's music or podcast never pauses for a clack.
+ * How the game's audio behaves, mixed with whatever else is playing so someone's music or podcast
+ * never pauses for a clack.
+ *
+ * - iPhone: muted by the silent switch, as iPhone games are (expo-audio plays through it by default).
+ * - Android: follows media volume, as Android games do. Android has no silent switch: "silent" here
+ *   means the ringer isn't in full Sound mode, which includes vibrate and Do Not Disturb, so
+ *   following it left the game silent for anyone with Do Not Disturb on.
  */
-export const AUDIO_MODE = { playsInSilentMode: false, interruptionMode: 'mixWithOthers' } as const;
+export const audioModeFor = (os: typeof Platform.OS) =>
+  ({ playsInSilentMode: os === 'android', interruptionMode: 'mixWithOthers' }) as const;
+
+export const AUDIO_MODE = audioModeFor(Platform.OS);
 
 type Options = {
   /**
