@@ -57,6 +57,10 @@ export const nameOf = (match: Match, person: Person): string =>
     ? person === 'p1' ? 'You' : 'Computer'
     : person === 'p1' ? 'Player 1' : 'Player 2';
 
+/** The line under the title against the computer, e.g. "vs Computer · Easy". None with a friend. */
+export const modeLine = (mode: Mode): string | null =>
+  mode.kind === 'computer' ? `vs Computer · ${mode.level === 'hard' ? 'Hard' : 'Easy'}` : null;
+
 /** True while the computer should be making its move. */
 export const isComputerTurn = (match: Match): boolean =>
   match.mode.kind === 'computer' && match.game.winner === null && personOf(match, match.game.current) === 'p2';

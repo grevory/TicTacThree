@@ -8,6 +8,8 @@ import {
   matchHeadline,
   matchHint,
   matchSquareLabel,
+  modeLine,
+  useComputerTurn,
   useMatch,
   type Mode,
   type Random,
@@ -21,13 +23,8 @@ import { PlayerCards } from '../components/PlayerCards';
 import { useFeedback } from '../feedback/useFeedback';
 import { useSettings } from '../feedback/useSettings';
 import { fitBoard, SCREEN } from '../layout';
-import { useComputerTurn } from '../useComputerTurn';
 
 const heightOf = (e: LayoutChangeEvent) => e.nativeEvent.layout.height;
-
-/** The line under the title against the computer, e.g. "vs Computer · Easy". None with a friend. */
-export const modeLine = (mode: Mode): string | null =>
-  mode.kind === 'computer' ? `vs Computer · ${mode.level === 'hard' ? 'Hard' : 'Easy'}` : null;
 
 /** Back to Home, which ends this match: the tally starts again next time. */
 const goHome = () => (router.canGoBack() ? router.back() : router.replace('/'));

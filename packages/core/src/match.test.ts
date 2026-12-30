@@ -8,6 +8,7 @@ import {
   matchHint,
   matchReducer,
   matchSquareLabel,
+  modeLine,
   nameOf,
   newMatch,
   personOf,
@@ -118,6 +119,12 @@ describe('a match with a friend', () => {
 
 describe('a match against the computer', () => {
   const vs = computer('easy');
+
+  it('says which computer it is under the title (and nothing with a friend)', () => {
+    expect(modeLine(computer('easy'))).toBe('vs Computer · Easy');
+    expect(modeLine(computer('hard'))).toBe('vs Computer · Hard');
+    expect(modeLine(FRIEND)).toBeNull();
+  });
 
   it('names you and the computer', () => {
     expect(nameOf(newMatch(vs), 'p1')).toBe('You');

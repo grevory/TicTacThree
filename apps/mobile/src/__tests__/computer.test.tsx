@@ -2,11 +2,10 @@ import { renderRouter, screen } from 'expo-router/testing-library';
 import { act, fireEvent } from '@testing-library/react-native';
 import { AccessibilityInfo } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { computer, HOW_TO_PLAY_SEEN_KEY, SQUARE_NAMES, type Level } from '@tictacthree/core';
+import { computer, COMPUTER_DELAY_MS, HOW_TO_PLAY_SEEN_KEY, SQUARE_NAMES, type Level } from '@tictacthree/core';
 import HowToPlay from '../app/how-to-play';
 import { resetLaunchCheck } from '../firstLaunch';
 import { GameScreen } from '../screens/GameScreen';
-import { COMPUTER_DELAY_MS } from '../useComputerTurn';
 
 jest.mock('expo-haptics', () => ({
   impactAsync: jest.fn(() => Promise.resolve()),

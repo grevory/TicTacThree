@@ -24,13 +24,13 @@ import {
   matchHint,
   matchReducer,
   matchSquareLabel,
+  modeLine,
   newMatch,
   playerCardLabel,
   type Match,
   type Random,
   type Settings,
 } from '@tictacthree/core';
-import { modeLine } from '../screens/GameScreen';
 
 const FLOWS = join(__dirname, '..', '..', '.maestro');
 const flowFiles = readdirSync(FLOWS).filter((f) => f.endsWith('.yaml'));

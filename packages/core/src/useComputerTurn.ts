@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { chooseMove, isComputerTurn, solve, type Match, type Random } from '@tictacthree/core';
+import { chooseMove, solve, type Random } from './ai';
+import { isComputerTurn, type Match } from './match';
 
 /** How long the computer "thinks" before it moves: a natural beat, so its move can be seen landing. */
 export const COMPUTER_DELAY_MS = 600;

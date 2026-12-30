@@ -9,3 +9,4 @@ export * from './useMatch';
 export * from './firstRun';
 export * from './settings';
 export * from './ai';
+export * from './useComputerTurn';
