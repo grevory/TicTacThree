@@ -4,6 +4,7 @@ appId: com.greg.activelink.TicTacThree
 - launchApp:
     clearState: true
 - tapOn: "Got it"
+- tapOn: "Play a friend"
 - tapOn: "Top left, empty"
 - tapOn: "Middle left, empty"
 - tapOn: "Top middle, empty"

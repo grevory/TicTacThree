@@ -1,4 +1,4 @@
-# Sound and Vibration are remembered on the device.
+# Sound and Vibration are remembered on the device. Checked on Home, which has both switches too.
 appId: com.greg.activelink.TicTacThree
 ---
 - launchApp:

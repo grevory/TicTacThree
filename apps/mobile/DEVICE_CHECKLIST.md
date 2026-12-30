@@ -27,13 +27,29 @@ Reset between runs: delete the app (or clear Expo Go's data) so it starts as a f
 
 ## 1. First launch
 
-- [ ] On a fresh install, **How to play** opens by itself over the game.
+- [ ] On a fresh install, **How to play** opens by itself over **Home**.
 - [ ] It shows two rules (a placed X, then a cracked X that wobbles), the strategy tip, **Got it**,
       and "Open this again any time with ? the ? button."
 - [ ] Close it with **Got it**. Quit the app fully and reopen it: it **stays closed**.
 - [ ] Reinstall, then close it each other way in turn (**×**, swipe down, tap outside, Android
       **Back**). Each time, it stays closed after a relaunch.
-- [ ] **?** opens it again at any time.
+- [ ] **?** opens it again at any time, on Home and in a game.
+- [ ] Come back to Home from a game: How to play does **not** open by itself again.
+
+## 1b. Home and playing the computer
+
+- [ ] Home shows the title, the little board, **Play the computer** with **Easy** and **Hard**, an
+      **or** line, then **Play a friend**, Sound and Vibration.
+- [ ] **Play a friend** opens a game with Player 1 (X) and Player 2 (O), and no "vs Computer" line.
+- [ ] **Easy** opens a game that says "vs Computer · Easy", with **You** (X) and **Computer** (O).
+- [ ] After your move, the Computer card says **Thinking**, the squares can't be tapped, and about
+      half a second later its O drops in with the same sound and tap as yours.
+- [ ] Easy can be beaten: it sometimes misses a block.
+- [ ] **Play again** (or **New game**): the computer is X and moves first; the game after that, you
+      are X again. The tally follows You and Computer, not X and O.
+- [ ] **Hard** opens without a noticeable pause, and its first move takes no longer than the rest.
+      When Hard goes first, it can't be beaten.
+- [ ] **Home** goes back to Home; starting another game there starts the tally at 0 again.
 
 ## 2. VoiceOver (iOS) and TalkBack (Android)
 
@@ -54,6 +70,12 @@ Turn on: iOS Settings › Accessibility › VoiceOver. Android Settings › Acce
 - [ ] On a win you hear "X wins! Across the top in 5 moves." (or the line you made), and focus
       moves to **Play again**.
 - [ ] No decorative item gets focus: no pieces, crown, strike, confetti or icons on their own.
+- [ ] On Home: "Play the computer, heading", then "Play the computer, Easy, button" and "Play the
+      computer, Hard, button", then "Play a friend, button". The little board and the "or" line
+      are skipped.
+- [ ] Against the computer: after your move you hear "Computer's turn…". While it thinks, empty
+      squares read "…, empty, computer's turn" and are dimmed or disabled.
+- [ ] When it has moved you hear where, then the status: "Computer played top left. Your turn. …".
 
 ## 3. Large text
 

@@ -1,9 +1,11 @@
-# A full game played by screen-reader labels: X wins across the top, then Play again keeps the tally.
+# A full game between two people, played by screen-reader labels: X wins across the top, Play again
+# keeps the tally, and going Home ends the match.
 appId: com.greg.activelink.TicTacThree
 ---
 - launchApp:
     clearState: true
 - tapOn: "Got it"
+- tapOn: "Play a friend"
 - assertVisible: "Player 1, X, your turn"
 - tapOn: "Top left, empty"
 - assertVisible: "Top left, X"
@@ -19,3 +21,12 @@ appId: com.greg.activelink.TicTacThree
 - assertVisible: "X's turn"
 - assertVisible: "Top left, empty"
 - assertVisible: "Player 1, X, your turn"
+# Home, then a new match: the tally starts again.
+- tapOn: "Home"
+- tapOn: "Play a friend"
+- tapOn: "Top left, empty"
+- tapOn: "Middle left, empty"
+- tapOn: "Top middle, empty"
+- tapOn: "Center, empty"
+- tapOn: "Top right, empty"
+- assertVisible: "Player 1, X, 1 win"
