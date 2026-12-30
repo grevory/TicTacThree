@@ -16,15 +16,21 @@ import { Board } from '../components/Board';
 import { ChunkyButton } from '../components/ChunkyButton';
 import { Confetti } from '../components/Confetti';
 import { GameStatus } from '../components/GameStatus';
-import { HelpIcon, SoundIcon, VibrationIcon } from '../components/Icons';
+import { HelpIcon, HomeIcon, SoundIcon, VibrationIcon } from '../components/Icons';
 import { PlayerCards } from '../components/PlayerCards';
 import { useFeedback } from '../feedback/useFeedback';
 import { useSettings } from '../feedback/useSettings';
-import { shouldOpenHowToPlayOnLaunch } from '../firstLaunch';
 import { fitBoard, SCREEN } from '../layout';
 import { useComputerTurn } from '../useComputerTurn';
 
 const heightOf = (e: LayoutChangeEvent) => e.nativeEvent.layout.height;
+
+/** The line under the title against the computer, e.g. "vs Computer · Easy". None with a friend. */
+export const modeLine = (mode: Mode): string | null =>
+  mode.kind === 'computer' ? `vs Computer · ${mode.level === 'hard' ? 'Hard' : 'Easy'}` : null;
+
+/** Back to Home, which ends this match: the tally starts again next time. */
+const goHome = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
 interface GameScreenProps {
   /** A friend on the same phone, or the computer at a level. Fixed for the match. */
@@ -43,12 +49,6 @@ export function GameScreen({ mode = FRIEND, random }: GameScreenProps) {
   const thinking = useComputerTurn(match, makeMove, random);
   const play = (index: number) => !thinking && makeMove(index);
 
-  // First launch on this device: open How to play over the game.
-  useEffect(() => {
-    shouldOpenHowToPlayOnLaunch().then((open) => {
-      if (open) router.push('/how-to-play');
-    });
-  }, []);
   // Sound and Vibration, remembered on this device, and the feedback they switch on and off.
   const { settings, toggleSound, toggleVibration } = useSettings();
   useFeedback(game, settings);
@@ -90,11 +90,17 @@ export function GameScreen({ mode = FRIEND, random }: GameScreenProps) {
       >
         <View testID="game-top" style={{ gap: 26 }} onLayout={(e) => setTopHeight(heightOf(e))}>
           <View className="flex-row items-center justify-between">
-            {/* Balances the ? button so the title stays centred. */}
-            <View style={{ width: 48 }} />
-            <Text maxFontSizeMultiplier={1.3} className="font-display-bold text-2xl text-ttt-on-ground">
-              Tic Tac Three
-            </Text>
+            <ChunkyButton variant="icon" accessibilityLabel="Home" icon={<HomeIcon />} onPress={goHome} />
+            <View className="items-center">
+              <Text maxFontSizeMultiplier={1.3} className="font-display-bold text-2xl text-ttt-on-ground">
+                Tic Tac Three
+              </Text>
+              {modeLine(mode) && (
+                <Text maxFontSizeMultiplier={1.3} className="font-body-bold text-[13px] text-ttt-on-ground-soft">
+                  {modeLine(mode)}
+                </Text>
+              )}
+            </View>
             <ChunkyButton variant="icon" accessibilityLabel="How to play" icon={<HelpIcon />} onPress={() => router.push('/how-to-play')} />
           </View>
           <PlayerCards match={match} />
@@ -116,7 +122,7 @@ export function GameScreen({ mode = FRIEND, random }: GameScreenProps) {
 
         <View testID="game-bottom" onLayout={(e) => setBottomHeight(heightOf(e))}>
         {won ? (
-          // The design pairs Play again with Home; there's no Home button for now.
+          // Home stays in the header, so Play again has the bottom to itself.
           <ChunkyButton ref={playAgain} variant="go" label="Play again" onPress={rematch} />
         ) : (
         <View className="flex-row items-center" style={{ gap: 12 }}>

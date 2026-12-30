@@ -3,11 +3,11 @@ import { act, userEvent } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import { HOW_TO_PLAY, HOW_TO_PLAY_SEEN_KEY } from '@tictacthree/core';
-import Game from '../app/index';
+import Home from '../app/index';
 import HowToPlay from '../app/how-to-play';
 import { resetLaunchCheck } from '../firstLaunch';
 
-const routes = { index: Game, 'how-to-play': HowToPlay };
+const routes = { index: Home, 'how-to-play': HowToPlay };
 
 /** A fresh app launch: the once-per-launch check starts over, storage persists. */
 const launch = async () => {
@@ -24,7 +24,7 @@ const flushPromises = () =>
 beforeEach(() => AsyncStorage.clear());
 
 describe('How to play on first run', () => {
-  it('opens by itself over the game on the first launch', async () => {
+  it('opens by itself over Home on the first launch', async () => {
     await launch();
     await waitFor(() => expect(screen).toHavePathname('/how-to-play'));
     expect(screen.getByRole('heading', { name: HOW_TO_PLAY.title })).toBeVisible();
@@ -61,13 +61,13 @@ describe('How to play on first run', () => {
     expect(await seen()).not.toBeNull();
   });
 
-  it('opens only once per launch, even if the game screen shows again', async () => {
+  it('opens only once per launch, even if Home shows again', async () => {
     // Saving fails, so only the once-per-launch guard can keep it from reopening.
     jest.spyOn(AsyncStorage, 'setItem').mockRejectedValueOnce(new Error('storage full'));
     await launch();
     await waitFor(() => expect(screen).toHavePathname('/how-to-play'));
     await act(async () => router.back());
-    // Simulate the game screen mounting again in the same launch.
+    // Simulate Home mounting again in the same launch (as it does after every game).
     await screen.unmount();
     await renderRouter(routes, { initialUrl: '/' });
     await flushPromises();
@@ -80,7 +80,7 @@ describe('How to play on first run', () => {
     await waitFor(() => expect(screen).toHavePathname('/how-to-play'));
   });
 
-  it('comes back any time from ? on the game screen', async () => {
+  it('comes back any time from ? on Home', async () => {
     await AsyncStorage.setItem(HOW_TO_PLAY_SEEN_KEY, '2026-11-30T00:00:00.000Z');
     await launch();
     await flushPromises();
