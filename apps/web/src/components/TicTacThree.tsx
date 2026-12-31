@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   computerMoveText,
   doomedSquare,
@@ -40,6 +40,12 @@ const TicTacThree = ({ mode = FRIEND, onHome, random }: TicTacThreeProps) => {
   const subtitle = modeLine(mode);
   const lead = computerMoveText(match);
 
+  // Arriving from Home, focus starts on the title, not on a button that's no longer there.
+  const title = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (onHome) title.current?.focus();
+  }, [onHome]);
+
   const isOver = winner !== null;
   const doomed = doomedSquare(game);
   const outcomeFor = (index: number): SquareOutcome => (winningLine?.includes(index) ? 'win' : null);
@@ -59,10 +65,13 @@ const TicTacThree = ({ mode = FRIEND, onHome, random }: TicTacThreeProps) => {
               <span className="w-12" aria-hidden="true" />
             )}
             <div className="flex flex-col items-center">
-              <h1 className="font-display font-bold text-2xl text-ttt-on-ground">Tic Tac Three</h1>
+              <h1 ref={title} tabIndex={-1} className="font-display font-bold text-2xl text-ttt-on-ground outline-none">
+                Tic Tac Three
+              </h1>
               {subtitle && <p className="text-[13px] font-bold text-ttt-on-ground-soft">{subtitle}</p>}
             </div>
-            <HowToPlay />
+            {/* Coming from Home, Home has already offered How to play: don't open it again here. */}
+            <HowToPlay openOnFirstVisit={!onHome} />
           </header>
 
           <PlayerCards match={match} />

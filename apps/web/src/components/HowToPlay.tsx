@@ -18,8 +18,10 @@ const MiniTile: React.FC<{ player: Player; cracked?: boolean }> = ({ player, cra
  * on the first visit. However it closes (Got it, ×, Escape, clicking outside) the dialog fires
  * 'close', and that's remembered in this browser, so it stays closed on later visits. ? always
  * brings it back.
+ *
+ * Only the first page opens it by itself (`openOnFirstVisit`): the game's ? never does.
  */
-export const HowToPlay: React.FC = () => {
+export const HowToPlay: React.FC<{ openOnFirstVisit?: boolean }> = ({ openOnFirstVisit = true }) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
 
@@ -32,6 +34,7 @@ export const HowToPlay: React.FC = () => {
 
   // First visit in this browser: open by itself.
   useEffect(() => {
+    if (!openOnFirstVisit) return;
     let active = true;
     shouldAutoOpenHowToPlay(browserStore).then((first) => {
       if (active && first) open();
@@ -39,7 +42,7 @@ export const HowToPlay: React.FC = () => {
     return () => {
       active = false;
     };
-  }, []);
+  }, [openOnFirstVisit]);
 
   return (
     <>
