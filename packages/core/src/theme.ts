@@ -37,6 +37,9 @@ export const colors = {
   oWin: '#FDEAF1',
   oWinLip: '#F2B8CD',
 
+  /** The thin "or" line on Home, between the computer's buttons and Play a friend. Decorative. */
+  divider: '#8C76EC',
+
   /** Small square buttons (Home, ?, Sound, Vibration) and New game. */
   button: '#6E55E3',
   buttonLip: '#4A31BE',

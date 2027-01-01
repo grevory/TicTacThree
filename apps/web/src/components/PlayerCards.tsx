@@ -1,5 +1,5 @@
 import React from 'react';
-import { PLAYER_NAMES, playerCardLabel, playerStatus, type Match, type Player } from '@tictacthree/core';
+import { nameOf, PEOPLE, personOf, pieceOf, playerCardLabel, playerStatus, type Match, type Person } from '@tictacthree/core';
 import { Piece } from './Piece';
 
 const Crown = () => (
@@ -14,26 +14,27 @@ const Crown = () => (
   </span>
 );
 
-/** One player's card: raised and white on their turn (or once they've won), sunk and purple otherwise. */
-const PlayerCard: React.FC<{ match: Match; player: Player }> = ({ match, player }) => {
-  const active = match.game.current === player; // the winner stays current once the game is won
-  const won = match.game.winner === player;
+/** One person's card: raised and white on their turn (or once they've won), sunk and purple otherwise. */
+const PlayerCard: React.FC<{ match: Match; person: Person }> = ({ match, person }) => {
+  const { game } = match;
+  const active = personOf(match, game.current) === person; // the winner stays current once the game is won
+  const won = game.winner !== null && personOf(match, game.winner) === person;
 
   return (
     <div
-      data-testid={`player-card-${player}`}
+      data-testid={`player-card-${person}`}
       className={`relative flex-1 min-w-0 flex items-center gap-2.5 py-3 px-3.5 rounded-card transition-transform duration-150 ${
         active ? 'bg-ttt-card-active shadow-lip-card-active -translate-y-1' : 'bg-ttt-card-idle shadow-lip-card-idle'
       }`}
     >
-      <Piece player={player} className="w-10 h-10 shrink-0" />
+      <Piece player={pieceOf(match, person)} className="w-10 h-10 shrink-0" />
       {/* Read as one phrase ("Player 1, X, your turn"); the visible text is for sighted players. */}
-      <span className="sr-only">{playerCardLabel(match, player)}</span>
+      <span className="sr-only">{playerCardLabel(match, person)}</span>
       <div aria-hidden="true" className="flex flex-col gap-0.5 min-w-0 text-left">
         <span className={`font-display font-semibold text-lg truncate ${active ? 'text-ttt-ink' : 'text-ttt-on-ground'}`}>
-          {PLAYER_NAMES[player]}
+          {nameOf(match, person)}
         </span>
-        <span className={`text-[13px] ${active ? 'text-ttt-ink-soft' : 'text-ttt-on-ground-soft'}`}>{playerStatus(match, player)}</span>
+        <span className={`text-[13px] ${active ? 'text-ttt-ink-soft' : 'text-ttt-on-ground-soft'}`}>{playerStatus(match, person)}</span>
       </div>
       {won && <Crown />}
     </div>
@@ -42,7 +43,8 @@ const PlayerCard: React.FC<{ match: Match; player: Player }> = ({ match, player 
 
 export const PlayerCards: React.FC<{ match: Match }> = ({ match }) => (
   <div className="flex gap-3">
-    <PlayerCard match={match} player="X" />
-    <PlayerCard match={match} player="O" />
+    {PEOPLE.map((person) => (
+      <PlayerCard key={person} match={match} person={person} />
+    ))}
   </div>
 );

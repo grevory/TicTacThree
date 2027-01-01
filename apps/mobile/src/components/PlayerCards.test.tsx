@@ -8,7 +8,8 @@ const moves = (...squares: number[]): MatchAction[] => squares.map((index) => ({
 const X_WINS = moves(0, 3, 1, 4, 2);
 const O_WINS = moves(0, 3, 1, 4, 8, 5);
 
-const card = (player: 'X' | 'O') => screen.getByTestId(`player-card-${player}`);
+// In a match with a friend, Player 1 (p1) is always X.
+const card = (player: 'X' | 'O') => screen.getByTestId(`player-card-${player === 'X' ? 'p1' : 'p2'}`);
 const raise = (player: 'X' | 'O') => StyleSheet.flatten(card(player).props.style).transform;
 const surfaceColour = (player: 'X' | 'O') =>
   StyleSheet.flatten(

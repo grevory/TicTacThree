@@ -1,15 +1,50 @@
-import React from 'react';
-import { doomedSquare, headline, hint, squareLabel, useMatch } from '@tictacthree/core';
-import { ChunkyButton } from './ChunkyButton';
+import React, { useEffect, useRef } from 'react';
+import {
+  computerMoveText,
+  doomedSquare,
+  FRIEND,
+  matchHeadline,
+  matchHint,
+  matchSquareLabel,
+  modeLine,
+  useComputerTurn,
+  useMatch,
+  type Mode,
+  type Random,
+} from '@tictacthree/core';
+import { ChunkyButton, HomeIcon } from './ChunkyButton';
 import { GameSquare, type SquareOutcome } from './GameSquare';
 import { HowToPlay } from './HowToPlay';
 import { PlayerCards } from './PlayerCards';
 import { Confetti, Strike } from './WinDecorations';
 
-/** The game, laid out as the design's "In play" artboard, and as "Win moment" once someone wins. */
-const TicTacThree = () => {
-  const { match, game, makeMove, rematch } = useMatch();
+interface TicTacThreeProps {
+  /** A friend at the same screen, or the computer at a level. Fixed for the match. */
+  mode?: Mode;
+  /** Back to Home. Without it there's no Home button (the page is just the game). */
+  onHome?: () => void;
+  /** The computer's dice, for tests. */
+  random?: Random;
+}
+
+/**
+ * The game, laid out as the design's "In play" artboard, as "vs Computer" while the computer moves,
+ * and as "Win moment" once someone wins.
+ */
+const TicTacThree = ({ mode = FRIEND, onHome, random }: TicTacThreeProps) => {
+  const { match, game, makeMove, rematch } = useMatch(mode);
+  // Against the computer: it moves by itself, and the board is locked while it thinks.
+  const thinking = useComputerTurn(match, makeMove, random);
+  const play = (index: number) => !thinking && makeMove(index);
   const { board, winner, line: winningLine } = game;
+  const subtitle = modeLine(mode);
+  const lead = computerMoveText(match);
+
+  // Arriving from Home, focus starts on the title, not on a button that's no longer there.
+  const title = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (onHome) title.current?.focus();
+  }, [onHome]);
 
   const isOver = winner !== null;
   const doomed = doomedSquare(game);
@@ -21,16 +56,30 @@ const TicTacThree = () => {
       <main className="relative w-full max-w-[420px] flex flex-col justify-between gap-5">
         <div className="flex flex-col gap-6">
           <header className="flex items-center justify-between">
-            {/* Balances the ? button so the title stays centred. */}
-            <span className="w-12" aria-hidden="true" />
-            <h1 className="font-display font-bold text-2xl text-ttt-on-ground">Tic Tac Three</h1>
-            <HowToPlay />
+            {onHome ? (
+              <ChunkyButton variant="icon" onClick={onHome} aria-label="Home">
+                <HomeIcon />
+              </ChunkyButton>
+            ) : (
+              // Balances the ? button so the title stays centred.
+              <span className="w-12" aria-hidden="true" />
+            )}
+            <div className="flex flex-col items-center">
+              <h1 ref={title} tabIndex={-1} className="font-display font-bold text-2xl text-ttt-on-ground outline-none">
+                Tic Tac Three
+              </h1>
+              {subtitle && <p className="text-[13px] font-bold text-ttt-on-ground-soft">{subtitle}</p>}
+            </div>
+            {/* Coming from Home, Home has already offered How to play: don't open it again here. */}
+            <HowToPlay openOnFirstVisit={!onHome} />
           </header>
 
           <PlayerCards match={match} />
 
-          {/* Headline and hint are announced together, so a screen reader hears what this turn means. */}
+          {/* Headline and hint are announced together, so a screen reader hears what this turn means.
+              After the computer moves, it first hears where ("Computer played center."). */}
           <div className="flex flex-col items-center gap-1.5 text-center" role="status" aria-live="polite" aria-atomic="true">
+            {lead && <span className="sr-only">{lead}</span>}
             <h2
               className={
                 isOver
@@ -38,9 +87,9 @@ const TicTacThree = () => {
                   : 'font-display font-bold text-[44px] leading-tight text-ttt-on-ground'
               }
             >
-              {headline(game)}
+              {matchHeadline(match)}
             </h2>
-            <p className="text-base leading-snug text-ttt-on-ground-soft">{hint(game)}</p>
+            <p className="text-base leading-snug text-ttt-on-ground-soft">{matchHint(match)}</p>
           </div>
         </div>
 
@@ -56,11 +105,11 @@ const TicTacThree = () => {
                 key={index}
                 index={index}
                 value={square}
-                label={squareLabel(game, index)}
+                label={matchSquareLabel(match, index)}
                 doomed={doomed === index}
-                playable={!isOver && square === null}
+                playable={!isOver && !thinking && square === null}
                 outcome={outcomeFor(index)}
-                onClick={makeMove}
+                onClick={play}
               />
             ))}
             {winningLine && <Strike line={winningLine} />}

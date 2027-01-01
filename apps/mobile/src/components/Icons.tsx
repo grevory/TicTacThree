@@ -22,7 +22,14 @@ export const HelpIcon = () => (
   </Icon>
 );
 
-export const SoundIcon = ({ on }: { on: boolean }) => (
+export const HomeIcon = () => (
+  <Icon>
+    <Path d="M3 11l9-7 9 7" />
+    <Path d="M5 10v10h14V10" />
+  </Icon>
+);
+
+export const SoundIcon =({ on }: { on: boolean }) => (
   <Icon>
     <Path d="M4 9v6h4l5 4V5L8 9H4z" />
     {on ? (

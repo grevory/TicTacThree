@@ -1,5 +1,5 @@
 import { setAudioModeAsync } from 'expo-audio';
-import { AUDIO_MODE, createSoundChannel, SOUND_FOR } from './sound';
+import { AUDIO_MODE, audioModeFor, createSoundChannel, SOUND_FOR } from './sound';
 
 const fakePlayer = () => ({ volume: 1, play: jest.fn(), seekTo: jest.fn((): Promise<void> => Promise.resolve()) });
 
@@ -26,10 +26,14 @@ const setup = (warmUp = false) => {
 beforeEach(() => (setAudioModeAsync as jest.Mock).mockClear());
 
 describe('sound channel', () => {
-  it('respects the silent switch and never interrupts other audio', () => {
-    expect(AUDIO_MODE).toEqual({ playsInSilentMode: false, interruptionMode: 'mixWithOthers' });
+  it('respects the iPhone silent switch and never interrupts other audio', () => {
+    expect(audioModeFor('ios')).toEqual({ playsInSilentMode: false, interruptionMode: 'mixWithOthers' });
     setup().channel.preload!();
     expect(setAudioModeAsync).toHaveBeenCalledWith(AUDIO_MODE);
+  });
+
+  it('follows media volume on Android, so vibrate and Do Not Disturb do not mute it', () => {
+    expect(audioModeFor('android')).toEqual({ playsInSilentMode: true, interruptionMode: 'mixWithOthers' });
   });
 
   it('loads all three sounds up front, once', () => {

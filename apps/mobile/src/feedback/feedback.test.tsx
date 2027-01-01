@@ -83,6 +83,29 @@ describe('useSettings', () => {
     expect(setItem).not.toHaveBeenCalled();
   });
 
+  it('is shared by screens mounted together, as Home stays under the game', async () => {
+    // The reviewer's case: Sound off in the game, back to Home, then Vibration off on Home.
+    const { result } = await renderHook(() => ({ home: useSettings(), game: useSettings() }));
+    await flush();
+    await act(async () => result.current.game.toggleSound());
+    expect(result.current.home.settings).toEqual({ sound: false, vibration: true });
+
+    await act(async () => result.current.home.toggleVibration());
+    expect(result.current.game.settings).toEqual({ sound: false, vibration: false });
+    expect(JSON.parse((await AsyncStorage.getItem(SETTINGS_KEY))!)).toEqual({ sound: false, vibration: false });
+  });
+
+  it('reads storage again once every screen using it has gone', async () => {
+    const first = await renderHook(() => useSettings());
+    await flush();
+    await first.unmount();
+    await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify({ sound: false, vibration: false }));
+
+    const { result } = await renderHook(() => useSettings());
+    await flush();
+    expect(result.current.settings).toEqual({ sound: false, vibration: false });
+  });
+
   it('keeps a change made before the saved settings finish loading', async () => {
     await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify({ sound: true, vibration: true }));
     const finishRead = slowNextRead();

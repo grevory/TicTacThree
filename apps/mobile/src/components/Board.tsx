@@ -38,22 +38,24 @@ interface SquareProps {
   index: number;
   scale: number;
   onPlay: (index: number) => void;
+  label: string;
+  locked: boolean;
   /** The piece that just popped off this square, while its chips are flying. */
   popped: { player: Player; id: number } | null;
   onPopDone: (index: number) => void;
 }
 
-function Square({ game, index, scale, onPlay, popped, onPopDone }: SquareProps) {
+function Square({ game, index, scale, onPlay, label, locked, popped, onPopDone }: SquareProps) {
   const [pressed, setPressed] = useState(false);
   const piece = game.board[index];
-  const playable = game.winner === null && piece === null;
+  const playable = !locked && game.winner === null && piece === null;
   // Tiles in the winning line take the winner's tint.
   const tint = game.winner && game.line?.includes(index) ? pieceColors[game.winner] : null;
 
   return (
     <Pressable
       role="button"
-      accessibilityLabel={squareLabel(game, index)}
+      accessibilityLabel={label}
       // Filled squares stay in the reading order and say "dimmed", like aria-disabled on web.
       accessibilityState={{ disabled: !playable }}
       disabled={!playable}
@@ -89,6 +91,10 @@ interface BoardProps {
   onPlay: (index: number) => void;
   /** Board width in pt. Defaults to the design's 342. */
   width?: number;
+  /** Each square's screen-reader name. Defaults to the core's labels for a game between two people. */
+  labelFor?: (index: number) => string;
+  /** No square can be played, e.g. while the computer makes its move. */
+  locked?: boolean;
 }
 
 /**
@@ -134,7 +140,7 @@ function Strike({ line, scale, width }: { line: readonly number[]; scale: number
 }
 
 /** The tray and its nine squares, read left to right, top to bottom. */
-export function Board({ game, onPlay, width = DESIGN.width }: BoardProps) {
+export function Board({ game, onPlay, width = DESIGN.width, labelFor = (i) => squareLabel(game, i), locked = false }: BoardProps) {
   const scale = width / DESIGN.width;
   const gap = DESIGN.gap * scale;
   const rows = [0, 3, 6];
@@ -175,6 +181,8 @@ export function Board({ game, onPlay, width = DESIGN.width }: BoardProps) {
               index={index}
               scale={scale}
               onPlay={onPlay}
+              label={labelFor(index)}
+              locked={locked}
               popped={pops[index] ?? null}
               onPopDone={clearPop}
             />

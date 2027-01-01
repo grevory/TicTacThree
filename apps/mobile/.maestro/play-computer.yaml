@@ -1,0 +1,29 @@
+# Playing the computer on Easy until someone wins, then game 2 with the computer going first.
+#
+# The computer's moves are random, so this flow never names a square it plays. Each turn it taps
+# the first square labelled exactly "<square>, empty". While the computer is thinking, empty squares
+# read "<square>, empty, computer's turn" instead, so Maestro waits for its move before tapping.
+appId: com.greg.activelink.TicTacThree
+---
+- launchApp:
+    clearState: true
+- tapOn: "Got it"
+- tapOn: "Play the computer, Easy"
+- assertVisible: "vs Computer · Easy"
+- assertVisible: "You, X, your turn"
+- assertVisible: "Computer, O, waiting"
+- repeat:
+    while:
+      notVisible: "You win!|Computer wins!"
+    times: 60
+    commands:
+      - tapOn: ".*, empty"
+- assertVisible: "You win!|Computer wins!"
+- assertVisible: "Play again"
+# Game 2: the computer is X and opens. Once it has, it's your turn as O.
+- tapOn: "Play again"
+- assertVisible: "You, O, your turn"
+# Its opening X is on the board. ("Computer played …" is only spoken, so Maestro can't see it.)
+- assertVisible: ".*, X"
+- tapOn: "Home"
+- assertVisible: "Play the computer, Hard"

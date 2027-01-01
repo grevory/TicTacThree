@@ -6,12 +6,13 @@ appId: com.greg.activelink.TicTacThree
 - assertVisible: "How to play"
 - assertVisible: "Got it"
 - tapOn: "Got it"
-- assertVisible: "X's turn"
+# Closed, it leaves Home showing.
+- assertVisible: "Play a friend"
 - assertNotVisible: "Got it"
 # Quit and open again: storage remembers it was seen.
 - stopApp
 - launchApp
-- assertVisible: "X's turn"
+- assertVisible: "Play a friend"
 - assertNotVisible: "Got it"
 # ? always brings it back.
 - tapOn: "How to play"

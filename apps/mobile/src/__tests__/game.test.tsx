@@ -13,12 +13,14 @@ jest.mock('expo-haptics', () => ({
 }));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { HOW_TO_PLAY_SEEN_KEY, SQUARE_NAMES } from '@tictacthree/core';
-import Game from '../app/index';
+import Home from '../app/index';
 import HowToPlay from '../app/how-to-play';
+import PlayFriend from '../app/play/friend';
 import { resetLaunchCheck } from '../firstLaunch';
 
-const routes = { index: Game, 'how-to-play': HowToPlay };
-const open = () => renderRouter(routes, { initialUrl: '/' });
+const routes = { index: Home, 'how-to-play': HowToPlay, 'play/friend': PlayFriend };
+/** A game between two people, opened straight from its address. */
+const open = () => renderRouter(routes, { initialUrl: '/play/friend' });
 
 // A device that has already seen How to play, so it doesn't open by itself (see firstRun.test).
 beforeEach(async () => {
@@ -33,10 +35,11 @@ const play = async (...indexes: number[]) => {
 };
 
 describe('game screen', () => {
-  it('is the first screen the app opens to', async () => {
+  it('opens a game between two people at /play/friend', async () => {
     await open();
-    expect(screen).toHavePathname('/');
+    expect(screen).toHavePathname('/play/friend');
     expect(screen.getByRole('heading', { name: "X's turn" })).toBeVisible();
+    expect(screen.queryByText(/vs Computer/)).toBeNull();
   });
 
   it('lays out the header, player cards, status, board and bottom bar', async () => {
@@ -50,9 +53,16 @@ describe('game screen', () => {
     expect(screen.getByRole('button', { name: 'New game' })).toBeVisible();
   });
 
-  it('has no Home button for now', async () => {
+  it('goes Home from the Home button, and a new game from there starts the tally again', async () => {
     await open();
-    expect(screen.queryByRole('button', { name: 'Home' })).toBeNull();
+    await play(0, 3, 1, 4, 2); // X wins
+    expect(screen.getByLabelText('Player 1, X, 1 win')).toBeVisible();
+    await userEvent.press(screen.getByRole('button', { name: 'Home' }));
+    expect(screen).toHavePathname('/');
+    await userEvent.press(screen.getByRole('button', { name: 'Play a friend' }));
+    expect(screen).toHavePathname('/play/friend');
+    await play(0, 3, 1, 4, 2);
+    expect(screen.getByLabelText('Player 1, X, 1 win')).toBeVisible();
   });
 
   it('plays moves and keeps the cards and status in step', async () => {
